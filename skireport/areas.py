@@ -17,6 +17,7 @@ class Area:
     nws_grid: str | None = None
     access_from: str | None = None
     access: dict | None = None
+    trips: dict | None = None
 
 
 @dataclass

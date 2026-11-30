@@ -10,13 +10,14 @@ from pathlib import Path
 
 from . import depthmap, http, report, scoring
 from .config import GOOD_DEPTH_IN, NBM_BOX, SKIABLE_DEPTH_IN
-from .sources import snodas, snotel
+from .sources import snodas, snotel, trips
 
 log = logging.getLogger(__name__)
 HORIZON_HOURS = 48
 DEPTH_IMAGE = "depth-48h.png"
 SERIES_FILE = "area-depth.json"
 LEGACY_SERIES_FILE = "summit-depth.json"
+TRIPS_FILE = "trips.json"
 BACKFILL_DAYS = 14
 
 
@@ -93,10 +94,10 @@ def _avalanche_zones(features):
     } for f in features if f.get("geometry") and f["properties"].get("center_id") in report.FORECAST_CENTERS]
 
 
-def _previous_series(out):
-    """The depth series from the last build: a local copy, else the published site's."""
+def _previous(out, *names):
+    """A data file from the last build: a local copy, else the published site's."""
     site = os.environ.get("SITE_URL")
-    for name in (SERIES_FILE, LEGACY_SERIES_FILE):
+    for name in names:
         if (out / name).exists():
             return json.loads((out / name).read_text())
         if site:
@@ -105,6 +106,30 @@ def _previous_series(out):
             except Exception as e:
                 log.info("no published %s: %s", name, e)
     return {}
+
+
+def trip_reports(areas, previous, today):
+    """({area_id: trip report links and counts}, the Mountain Project cache to keep for the next build)."""
+    configs = {a.id: a.trips for a in areas if a.trips}
+    reports, fetched = [], set()
+    for region in sorted({r for c in configs.values() for r in c["tay_regions"]}):
+        try:
+            reports += trips.tay_region(region)
+            fetched.add(region)
+        except Exception as e:
+            log.info("Turns All Year region %s skipped: %s", region, e)
+    routes = sorted({str(r["id"]) for c in configs.values() for r in c.get("mountain_project", [])})
+    ticks = trips.refresh_ticks(routes, previous.get("mountain_project", {}), today)
+    by_area = {aid: {
+        "reports": [{**r, "date": r["date"].isoformat()}
+                    for r in trips.reports_for(reports, c["terms"], season_start(today))]
+        if fetched & set(c["tay_regions"]) else None,
+        "reports_url": trips.tay_region_url(c["tay_regions"][0]),
+        "mountain_project": [trips.route_summary(r, ticks.get(str(r["id"])), today)
+                             for r in c.get("mountain_project", [])],
+        "peakbagger": trips.peakbagger_url(c.get("peakbagger")),
+    } for aid, c in configs.items()}
+    return by_area, {"mountain_project": ticks}
 
 
 def depth_series(previous, points, begin, last_day, grid):
@@ -154,7 +179,9 @@ def build(out=Path("site/data")):
             log.warning("projected depth map failed: %s", e)
             model["errors"].append("+48h snow depth map")
     points = {aid: (r["area"].lat, r["area"].lon) for aid, r in model["rows"].items()}
-    area_depth = depth_series(_previous_series(out), points, begin, grid_day or today, grid)
+    area_depth = depth_series(_previous(out, SERIES_FILE, LEGACY_SERIES_FILE), points, begin, grid_day or today, grid)
+    trip_links, trip_cache = trip_reports([r["area"] for r in model["rows"].values()],
+                                          _previous(out, TRIPS_FILE), today)
     areas = []
     for z in model["zones"]:
         for r in z["rows"]:
@@ -168,7 +195,7 @@ def build(out=Path("site/data")):
                 "avalanche": r["avalanche"], "permanent_snowfield": a.permanent_snowfield,
                 "station": {"triplet": r["station_triplet"], "name": r["station"], "km": r["station_km"],
                             "elev_ft": r["station_elev_ft"]} if r["station_triplet"] else None,
-                "now": _now(r), "ahead": _ahead(r),
+                "now": _now(r), "ahead": _ahead(r), "trips": trip_links.get(a.id),
             })
     zones = [{
         "id": z["zone"].id, "name": z["zone"].name, "state": z["zone"].state,
@@ -176,7 +203,7 @@ def build(out=Path("site/data")):
         "avalanche": z["avalanche"], "unforecast": z["unforecast"],
         "roads": z["roads"], "webcams": [_with_preview(c) for c in z["zone"].webcams],
     } for z in model["zones"]]
-    return image, {
+    return image, trip_cache, {
         "generated": _iso(model["generated_local"]), "nbm_run": _iso(model["nbm_run"]),
         "horizon_hours": HORIZON_HOURS, "ahead_until": _iso(model["ahead_until"]),
         "skiable_depth": SKIABLE_DEPTH_IN, "good_depth": GOOD_DEPTH_IN,
@@ -191,10 +218,11 @@ def build(out=Path("site/data")):
 
 
 def write(path):
-    """The data file at `path`, plus the projected depth image and the depth series next to it."""
+    """The data file at `path`, plus the projected depth image, the depth series and the trip cache next to it."""
     out = Path(path).parent
     out.mkdir(parents=True, exist_ok=True)
-    image, data = build(out)
+    image, trip_cache, data = build(out)
+    (out / TRIPS_FILE).write_text(json.dumps(trip_cache, separators=(",", ":")))
     (out / DEPTH_IMAGE).unlink(missing_ok=True)
     if image:
         (out / DEPTH_IMAGE).write_bytes(image)

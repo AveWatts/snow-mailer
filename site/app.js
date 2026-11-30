@@ -507,8 +507,29 @@ const LINK_ICONS = [
   [/(^|\.)wsdot\.(com|wa\.gov)$/, "wsdot"], [/(^|\.)nps\.gov$/, "nps"], [/(^|\.)nordic-pulse\.com$/, "nordicpulse"],
   [/(^|\.)mtbachelor\.com$/, "bachelor"], [/(^|\.)timberlinelodge\.com$/, "timberline"], [/(^|\.)skihood\.com$/, "meadows"],
   [/(^|\.)skibowl\.com$/, "skibowl"], [/(^|\.)hoodoo\.com$/, "hoodoo"], [/(^|\.)willamettepass\.ski$/, "willamette"],
-  [/(^|\.)cooperspur\.com$/, "cooperspur"],
+  [/(^|\.)cooperspur\.com$/, "cooperspur"], [/(^|\.)turns-all-year\.com$/, "tay"],
+  [/(^|\.)mountainproject\.com$/, "mountainproject"], [/(^|\.)peakbagger\.com$/, "peakbagger"],
 ];
+
+const fmtDay = (iso, year = true) => new Date(`${iso}T12:00`).toLocaleDateString(undefined,
+  { month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) });
+
+function tripReports(t) {
+  const out = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>`;
+  const source = (url, name) => `<div class="trip-src">${linkIcon(url)}${name}</div>`;
+  const reports = (t.reports === null
+    ? `<div class="small">Couldn't be reached.</div>`
+    : t.reports.length
+      ? t.reports.map((r) => `<div>${out(r.url, esc(r.title))} <span class="small">${fmtDay(r.date)}</span></div>`).join("")
+      : `<div class="small">No reports this season.</div>`) + `<div>${out(t.reports_url, "All reports in this region")}</div>`;
+  const routes = t.mountain_project.map((r) => `<div>${out(r.url, esc(r.name))} <span class="small">${
+    r.recent === null ? "not checked yet"
+      : `${r.recent} ${r.recent === 1 ? "tick" : "ticks"} in 30 days${r.latest ? ` · last ${fmtDay(r.latest)}` : ""}`
+  }</span></div>`).join("");
+  return `${source(t.reports_url, "Turns All Year")}${reports}
+    ${routes ? `${source("https://www.mountainproject.com", "Mountain Project")}${routes}` : ""}
+    ${t.peakbagger ? `${source(t.peakbagger, "Peakbagger")}<div>${out(t.peakbagger, "Logged ascents and reports")}</div>` : ""}`;
+}
 
 function linkIcon(url) {
   const host = new URL(url).hostname;
@@ -628,6 +649,7 @@ function renderDetail() {
       <span class="label">Roads</span><span>${roads.length ? roads.join("") : ""}${z.roads.notes.map((n) => `<div class="small">${esc(n)}</div>`).join("")}${
         !roads.length && !z.roads.notes.length ? `<span class="small">No road data</span>` : ""}</span>
       <span class="label">Permit</span><span>${esc(z.permit)}</span>
+      ${a.trips ? `<span class="label">Trip reports</span><div class="trips">${tripReports(a.trips)}</div>` : ""}
       ${cams ? `<span class="label">Webcams</span><div class="cams">${cams}</div>` : ""}
       <span class="label">Links</span><span class="links">${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkIcon(u)}${t}</a>`).join("")}</span>
     </div>`;

@@ -130,6 +130,10 @@ h3.zone { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-sp
 .links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
 .links a { display: inline-flex; align-items: center; gap: 5px; }
 .link-icon { width: 14px; height: 14px; border-radius: 2px; flex: none; }
+.trips { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+.trip-src { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: var(--muted);
+  font-family: "Space Mono", monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.trip-src:first-child { margin-top: 0; }
 
 .pin { width: 12px; height: 12px; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 .pin.nordic { border-radius: 50%; }

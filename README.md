@@ -114,6 +114,19 @@ their winter sno-park), and `access` gives a trailhead's name and coordinates (M
 
 `site/data/webcams.json` is the webcam list with coordinates. Edit it by hand to add or move a camera.
 
+Summits (and the Muir Snowfield) have a Trip reports section, set by each area's `trips` block in
+`skireport/areas.yaml` (`skireport/sources/trips.py`):
+
+- **Turns All Year:** the 3 newest report titles whose title names the peak or one of its routes (`terms`), from
+  the newest 30 reports in each of the area's regions (`tay_regions`). Only the title, date and link are kept.
+  Only this season's reports (since October 1) count. Posts titled as a proposal or a for-sale ad are skipped;
+  anything else that names the peak is shown.
+- **Mountain Project:** for each listed route, how many ticks were logged in the last 30 days and the latest date.
+  No names or notes are kept. Mountain Project asks crawlers to wait a minute between requests, so each build
+  refreshes the 4 stalest routes and keeps the rest from the last build (`data/trips.json` on the site).
+- **Peakbagger:** a link to the peak's ascent list. Peakbagger blocks automated requests, so nothing is read
+  from it.
+
 ## Local use
 
 ```bash

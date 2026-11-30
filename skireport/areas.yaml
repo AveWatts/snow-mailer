@@ -105,6 +105,14 @@ zones:
     nws_grid: PQR/143,91
     permanent_snowfield: true
     access_from: timberline
+    trips:
+      peakbagger: 2382
+      tay_regions: [21]
+      mountain_project:
+      - {id: 105792904, name: "South Side Route"}
+      - {id: 105793182, name: "Leuthold Couloir"}
+      - {id: 105796614, name: "Cooper Spur"}
+      terms: ["Hood", "Mt Hood", "Mount Hood", "Wy'east", "Hogsback", "Old Chute", "Old Chutes", "Pearly Gates", "Devil's Kitchen", "Crater Rock", "Newton Clark", "Cooper Spur", "Leuthold", "Reid Glacier", "Illumination", "Eliot Glacier", "Zigzag Glacier", "Mississippi Head"]
   webcams:
   - name: Timberline (ALERTWest)
     url: https://alertwest.live/cam-console/11141
@@ -299,6 +307,14 @@ zones:
       name: Pamelia Lake Trailhead
       lat: 44.65992
       lon: -121.89138
+    trips:
+      peakbagger: 2401
+      tay_regions: [22]
+      mountain_project:
+      - {id: 106666868, name: "Jefferson Park Glacier"}
+      - {id: 122900364, name: "Southwest Ridge"}
+      - {id: 111622435, name: "South Ridge"}
+      terms: ["Jefferson", "Jeff Park", "Jefferson Park", "Whitewater Glacier", "Red Saddle", "Russell Glacier"]
   - id: three-fingered-jack-summit
     name: Three Fingered Jack summit
     kind: backcountry
@@ -308,6 +324,12 @@ zones:
     nws_grid: PQR/130,51
     permanent_snowfield: true
     access_from: santiam-snopark
+    trips:
+      peakbagger: 2406
+      tay_regions: [22]
+      mountain_project:
+      - {id: 106266547, name: "South Ridge Route"}
+      terms: ["Three Fingered Jack", "Three-Fingered Jack", "3FJ", "TFJ", "Canyon Creek Meadows"]
   - id: washington-summit
     name: Mt Washington summit
     kind: backcountry
@@ -317,6 +339,12 @@ zones:
     nws_grid: PQR/129,44
     permanent_snowfield: true
     access_from: santiam-snopark
+    trips:
+      peakbagger: 2411
+      tay_regions: [22]
+      mountain_project:
+      - {id: 106204660, name: "North Ridge"}
+      terms: ["Mt Washington", "Mount Washington", "Mt. Washington"]
   webcams:
   - name: Smith Ridge (ALERTWest)
     url: https://alertwest.live/cam-console/11140
@@ -431,6 +459,12 @@ zones:
     nws_grid: PDT/22,49
     permanent_snowfield: true
     access_from: dutchman
+    trips:
+      peakbagger: 2413
+      tay_regions: [22]
+      mountain_project:
+      - {id: 109756392, name: "South Ridge"}
+      terms: ["North Sister", "Bowling Alley", "Thayer Glacier", "Collier Glacier"]
   - id: middle-sister-summit
     name: Middle Sister summit
     kind: backcountry
@@ -440,6 +474,13 @@ zones:
     nws_grid: PQR/129,35
     permanent_snowfield: true
     access_from: dutchman
+    trips:
+      peakbagger: 2414
+      tay_regions: [22]
+      mountain_project:
+      - {id: 108315155, name: "North Ridge (Renfrew Glacier)"}
+      - {id: 117135436, name: "North Ridge (Hayden Glacier)"}
+      terms: ["Middle Sister", "Hayden Glacier", "Renfrew Glacier", "Diller Glacier"]
   - id: south-sister-summit
     name: South Sister summit
     kind: backcountry
@@ -449,6 +490,14 @@ zones:
     nws_grid: PQR/129,33
     permanent_snowfield: true
     access_from: dutchman
+    trips:
+      peakbagger: 2416
+      tay_regions: [22]
+      mountain_project:
+      - {id: 108310713, name: "South Side Route"}
+      - {id: 114076950, name: "Prouty Glacier"}
+      - {id: 111140859, name: "Old Crater Route"}
+      terms: ["South Sister", "Prouty", "Lewis Glacier", "Moraine Lake", "Hodge Crest", "Teardrop Pool", "Lewis Tarn"]
   - id: broken-top-summit
     name: Broken Top summit
     kind: backcountry
@@ -458,6 +507,13 @@ zones:
     nws_grid: PDT/23,45
     permanent_snowfield: true
     access_from: dutchman
+    trips:
+      peakbagger: 2420
+      tay_regions: [22]
+      mountain_project:
+      - {id: 108309829, name: "Northwest Ridge"}
+      - {id: 109756091, name: "Eleven O'clock Gully"}
+      terms: ["Broken Top", "Bend Glacier", "Crook Glacier", "No Name Lake"]
   - id: tumalo-mountain-summit
     name: Tumalo Mountain summit
     kind: backcountry
@@ -467,6 +523,10 @@ zones:
     nws_grid: PDT/24,41
     permanent_snowfield: true
     access_from: dutchman
+    trips:
+      peakbagger: 28698
+      tay_regions: [22]
+      terms: ["Tumalo Mountain", "Tumalo Mtn", "Tumalo Mt"]
   webcams:
   - name: Henkle Butte (ALERTWest)
     url: https://alertwest.live/cam-console/13503
@@ -533,6 +593,10 @@ zones:
     nws_grid: PDT/34,24
     permanent_snowfield: true
     access_from: ten-mile
+    trips:
+      peakbagger: 3238
+      tay_regions: [22]
+      terms: ["Paulina Peak", "Newberry"]
 - id: willamette
   name: Willamette Pass
   state: OR
@@ -575,6 +639,10 @@ zones:
     nws_grid: PDT/10,25
     permanent_snowfield: true
     access_from: gold-lake
+    trips:
+      peakbagger: 2429
+      tay_regions: [22]
+      terms: ["Maiden Peak", "Maiden Saddle"]
   - id: diamond-peak-summit
     name: Diamond Peak summit
     kind: backcountry
@@ -584,6 +652,13 @@ zones:
     nws_grid: PQR/111,9
     permanent_snowfield: true
     access_from: salt-creek
+    trips:
+      peakbagger: 2430
+      tay_regions: [22]
+      mountain_project:
+      - {id: 126915207, name: "North Ridge"}
+      - {id: 200328362, name: "Southwest Ridge"}
+      terms: ["Diamond Peak", "Rockpile Lake"]
   webcams:
   - name: Willamette Pass (ALERTWest)
     url: https://alertwest.live/cam-console/16523
@@ -709,6 +784,12 @@ zones:
     nws_grid: PDT/49,141
     permanent_snowfield: true
     access_from: smith-butte
+    trips:
+      peakbagger: 2365
+      tay_regions: [8, 10]
+      mountain_project:
+      - {id: 105883004, name: "South Spur"}
+      terms: ["Adams", "Mt Adams", "Mount Adams", "Pahto", "South Spur", "Suksdorf Ridge", "Lunch Counter", "Piker's Peak", "Pikers Peak", "Southwest Chutes", "SW Chutes", "Mazama Glacier"]
   webcams:
   - name: USGS Red Mountain (Adams & St. Helens)
     url: https://volcview.wr.usgs.gov/ashcam-api/images/webcams/adams-REDMT/current.jpg
@@ -739,6 +820,13 @@ zones:
     nws_grid: PQR/135,132
     permanent_snowfield: true
     access_from: marble-mountain
+    trips:
+      peakbagger: 2353
+      tay_regions: [7, 8, 10]
+      mountain_project:
+      - {id: 107353369, name: "Worm Flows"}
+      - {id: 107211932, name: "Monitor Ridge"}
+      terms: ["St Helens", "St. Helens", "Saint Helens", "Loowit", "Worm Flows", "Monitor Ridge", "Swift Glacier", "Chocolate Chutes"]
   webcams:
   - name: USGS St. Helens Dome
     url: https://volcview.wr.usgs.gov/ashcam-api/images/webcams/msh-SUG/current.jpeg
@@ -773,6 +861,9 @@ zones:
     nws_grid: SEW/136,28
     permanent_snowfield: true
     access_from: paradise
+    trips:
+      tay_regions: [7]
+      terms: ["Muir", "Camp Muir", "Muir Snowfield", "Pebble Creek", "Anvil Rock", "McClure Rock"]
   webcams:
   - name: Mt Rainier - Paradise
     url: https://www.nps.gov/webcams-mora/mountain.jpg
