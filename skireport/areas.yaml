@@ -538,6 +538,41 @@ zones:
       peakbagger: 28698
       tay_regions: [22]
       terms: ["Tumalo Mountain", "Tumalo Mtn", "Tumalo Mt"]
+  - id: bachelor-summit
+    name: Mt Bachelor summit
+    kind: backcountry
+    lat: 43.97922
+    lon: -121.6886
+    elev_ft: 9065
+    nws_grid: PDT/23,40
+    permanent_snowfield: true
+    access_from: bachelor
+    trips:
+      peakbagger: 2423
+      tay_regions: [22]
+      terms: ["Bachelor"]
+  - id: cinder-cone
+    name: Cinder Cone
+    kind: backcountry
+    lat: 43.99974
+    lon: -121.68682
+    elev_ft: 7088
+    nws_grid: PDT/23,41
+    access_from: bachelor
+    trips:
+      tay_regions: [22]
+      terms: ["Cinder Cone"]
+  - id: ball-butte
+    name: Ball Butte
+    kind: backcountry
+    lat: 44.06625
+    lon: -121.67532
+    elev_ft: 8095
+    nws_grid: PDT/24,44
+    access_from: dutchman
+    trips:
+      tay_regions: [22]
+      terms: ["Ball Butte"]
   webcams:
   - name: Henkle Butte (ALERTWest)
     url: https://alertwest.live/cam-console/13503

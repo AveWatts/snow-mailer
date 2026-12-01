@@ -346,7 +346,6 @@ function initMap() {
   map.on("overlayadd overlayremove", (e) => e.layer === cams && state.data && drawMarkers());
   fetch("data/webcams.json").then((r) => r.json()).then((list) => {
     list.forEach((c) => c.links.forEach((l) => camSpots.set(l.url, [c.lat, c.lon])));
-    if (state.selected) renderDetail();
     list.forEach((c, i) => {
       const html = `<b>${esc(c.title)}</b><br><span class="small">${esc(c.note)}</span>
         <div class="pop-thumb"></div>
@@ -356,6 +355,7 @@ function initMap() {
       camMarkers.push({ id: `cam-${i}`, lat: c.lat, lon: c.lon, marker });
     });
     if (state.data) drawMarkers();
+    if (state.data && state.selected) renderDetail();
   }).catch(() => {});
 }
 
@@ -658,7 +658,7 @@ function renderDetail() {
     ...(a.kind === "nordic" ? [] : groomLinks),
     ["Hourly forecast", `https://forecast.weather.gov/MapClick.php?lat=${a.lat}&lon=${a.lon}&FcstType=graphical`],
     ["Road conditions", z.road_link],
-    ["Open in CalTopo", `https://caltopo.com/map.html#ll=${a.lat},${a.lon}&z=14`],
+    ["Open in CalTopo", `https://caltopo.com/map.html#ll=${a.lat},${a.lon}&z=14&b=mbt&a=sf`],
   ].filter(Boolean);
   const until = fmtTime(d.ahead_until, { weekday: "short", hour: "numeric" });
   const weekday = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { weekday: "short" });

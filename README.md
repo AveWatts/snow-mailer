@@ -3,7 +3,9 @@
 A weekly email, sent Thursday mornings while there's snow, with the status and conditions of every downhill
 area, nordic area and backcountry zone in the Oregon Cascades (Crater Lake to the Columbia River), plus Mt Adams,
 Mt St. Helens and Mt Rainier (Paradise / Muir Snowfield), plus the summits of Hood, Jefferson, Three Fingered
-Jack, Washington, the three Sisters, Adams and St. Helens as backcountry objectives.
+Jack, Washington, the three Sisters, Broken Top, Tumalo, Bachelor, Adams and St. Helens as backcountry
+objectives, plus Cinder Cone (off Bachelor's north side) and Ball Butte. Mt Bachelor the ski area and Mt
+Bachelor summit are separate places.
 
 For each area it gives the current status and condition, and a projection for the weekend. Each value comes with
 a confidence percentage. The email is a fixed template filled in from data the same way every week; nothing in
