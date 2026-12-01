@@ -88,6 +88,11 @@ class Status(unittest.TestCase):
     def test_road_closed_wins(self):
         self.assertEqual(scoring.status_now("nordic", None, None, 40, True, 5, 80).value, "Closed")
 
+    def test_road_closure_is_now_only(self):
+        now = scoring.status_now("backcountry", None, None, 200, True, 4, 60)
+        ahead = scoring.status_weekend("backcountry", now, None, 220, None, 0.8, 5, 60)
+        self.assertEqual((now.value, now.basis, ahead.value), ("Closed", [scoring.ROAD_CLOSED], "Open"))
+
     def test_downhill_uses_resort_only(self):
         resort = {"status": "Open", "lifts_open": 1, "lifts_total": 8, "age_hours": 2}
         self.assertEqual(scoring.status_now("downhill", resort, None, 5, False, 1, 80).value, "Open")

@@ -51,6 +51,27 @@ def temps(props, elev_ft, high_window, low_window):
     return f(max(highs)) if highs else None, f(min(lows)) if lows else None
 
 
+def grid_elev_ft(props):
+    m = (props.get("elevation") or {}).get("value")
+    return None if m is None else m * 3.28084
+
+
+def hourly_temps(props, start, end, elev_ft=None):
+    """{UTC hour: °F} in [start, end), at elev_ft (the grid cell's own elevation when None)."""
+    grid_ft = grid_elev_ft(props)
+    shift = 0 if elev_ft is None or grid_ft is None else (grid_ft - elev_ft) * LAPSE_F_PER_FT
+    out = {}
+    for v in props.get("temperature", {}).get("values", []):
+        if v["value"] is None:
+            continue
+        hour, end_of = _interval(v["validTime"])
+        while hour < end_of:
+            if start <= hour < end:
+                out[hour] = v["value"] * 9 / 5 + 32 + shift
+            hour += timedelta(hours=1)
+    return out
+
+
 def grid(grid_id):
     return http.get_json(URL.format(grid_id), headers={"Accept": "application/geo+json"})["properties"]
 

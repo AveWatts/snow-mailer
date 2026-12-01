@@ -1,7 +1,8 @@
 """Turn raw station and forecast data into the SnowState inputs the scoring rules use."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta, timezone
 
 from .scoring import SnowState
+from .sources import nws
 from .sources.nws import LAPSE_F_PER_FT
 
 RAIN_MIN_IN = 0.2
@@ -109,3 +110,33 @@ def weekend_state(current: SnowState, pre, weekend):
         groomed_hours=None,
     )
     return state, round(depth, 1)
+
+
+def thaw_days(props, elev_ft, now, tz, days=3):
+    """Per local day from today: the highest freezing level (ft) and, when the snow refroze overnight and
+    warms above freezing, the hours it softens and firms up again at elev_ft."""
+    first = now.astimezone(tz).date()
+    start = datetime.combine(first, time(0), tz) - timedelta(hours=6)
+    end = datetime.combine(first + timedelta(days=days), time(6), tz)
+    at_area = nws.hourly_temps(props, start.astimezone(timezone.utc), end.astimezone(timezone.utc), elev_ft)
+    at_grid = nws.hourly_temps(props, start.astimezone(timezone.utc), end.astimezone(timezone.utc))
+    grid_ft = nws.grid_elev_ft(props)
+    out = []
+    for i in range(days):
+        day = first + timedelta(days=i)
+        at = lambda h: datetime.combine(day, time(0), tz) + timedelta(hours=h)
+        hours = lambda a, b, temps: [(t.astimezone(tz), f) for t, f in sorted(temps.items()) if at(a) <= t < at(b)]
+        daytime = hours(6, 18, at_grid)
+        if not daytime:
+            continue
+        level = None if grid_ft is None else max(0, round((grid_ft + (max(f for _, f in daytime) - 32) / LAPSE_F_PER_FT)
+                                                          / 100) * 100)
+        night, warm = hours(-6, 9, at_area), hours(7, 30, at_area)
+        softens = next((t for t, f in warm if f >= 32 and t < at(18)), None)
+        firms = next((t for t, f in warm if softens and t > softens and f < 32), None)
+        peak = max((f for t, f in warm if t < at(18)), default=None)
+        corn = bool(night) and softens is not None and min(f for _, f in night) <= FREEZE_F and peak >= WARM_F
+        out.append({"date": day.isoformat(), "freezing_level_ft": level,
+                    "softens": softens.strftime("%H:%M") if corn else None,
+                    "firms": firms.strftime("%H:%M") if corn and firms else None})
+    return out

@@ -8,6 +8,7 @@ LABELS = {4: "Packed powder", 3: "Packed, no new snow"}
 # Nothing packs snow in the backcountry: the same scores describe settled snow there.
 BACKCOUNTRY_LABELS = {4: "Settled powder", 3: "Firm, no new snow"}
 SPRING_MONTHS = (3, 4, 5, 6)
+ROAD_CLOSED = "road closed"
 
 
 @dataclass
@@ -153,7 +154,7 @@ def status_now(kind, resort, grooming, depth_in, road_closed, score, cond_conf, 
             return Rated("Closed", pct(SOURCE_WEIGHT["grooming"]), ["not groomed in 7 days"])
         return Rated("Unknown", pct(SOURCE_WEIGHT["none"]), ["no grooming report"])
     if road_closed:
-        return Rated("Closed", pct(SOURCE_WEIGHT["official"] * 0.9), ["road closed"])
+        return Rated("Closed", pct(SOURCE_WEIGHT["official"] * 0.9), [ROAD_CLOSED])
     return status_from_condition(score if depth_in is not None else None, cond_conf, "inferred from condition")
 
 
@@ -172,6 +173,4 @@ def status_weekend(kind, now: Rated, resort, projected_depth, weekend_end, forec
         if now.value == "Unknown":
             return now
         return Rated(now.value, pct(now.confidence / 100 * WEEKEND_LEAD_FACTOR), now.basis)
-    if now.basis == ["road closed"]:
-        return Rated("Closed", pct(now.confidence / 100 * 0.7), ["road closed now"])
     return status_from_condition(score if projected_depth is not None else None, cond_conf, "projected condition")

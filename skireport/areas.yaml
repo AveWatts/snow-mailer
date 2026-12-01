@@ -46,6 +46,9 @@ zones:
     lon: -121.63463
     elev_ft: 4530
     nws_grid: PQR/145,88
+    grooming_links:
+    - {name: "Meadows Nordic trail report", url: "https://www.skihood.com/mountain-report"}
+    - {name: "Meadows Nordic posts", url: "https://linktr.ee/meadowsnordic"}
   - id: teacup
     name: Teacup Lake
     kind: nordic
@@ -53,6 +56,8 @@ zones:
     lon: -121.6192
     elev_ft: 4282
     nws_grid: PQR/145,88
+    grooming_links:
+    - {name: "Teacup Nordic grooming", url: "https://teacupnordic.org/"}
   - id: trillium
     name: Trillium Lake
     kind: nordic
@@ -246,6 +251,8 @@ zones:
     lon: -121.8621
     elev_ft: 4776
     nws_grid: PQR/129,47
+    grooming_links:
+    - {name: "Hoodoo Nordic grooming", url: "https://hoodoo.com/things-to-do/nordic-skiing/"}
   - id: big-springs
     name: Big Springs
     kind: nordic
@@ -253,6 +260,8 @@ zones:
     lon: -121.9804
     elev_ft: 3697
     nws_grid: PQR/125,51
+    grooming_links:
+    - {name: "Hoodoo Nordic grooming", url: "https://hoodoo.com/things-to-do/nordic-skiing/"}
   - id: maxwell-butte
     name: Maxwell Butte
     kind: nordic
@@ -408,6 +417,8 @@ zones:
     lon: -121.5682
     elev_ft: 5806
     nws_grid: PDT/27,39
+    grooming_links:
+    - {name: "Meissner / Swampy grooming (Nordic Pulse)", url: "https://www.nordic-pulse.com/ski-areas/US/OR/Meissner-Sno-Park"}
   - id: meissner
     name: Virginia Meissner
     kind: nordic
@@ -761,6 +772,8 @@ zones:
     lon: -121.50144
     elev_ft: 2757
     nws_grid: PDT/47,133
+    grooming_links:
+    - {name: "Pineside Sno-Park grooming", url: "https://parks.wa.gov/find-sno-parks/pineside-sno-park"}
   - id: snowking
     name: SnowKing
     kind: nordic
@@ -768,6 +781,8 @@ zones:
     lon: -121.4722
     elev_ft: 3236
     nws_grid: PDT/48,134
+    grooming_links:
+    - {name: "Snow King Sno-Park grooming", url: "https://parks.wa.gov/find-sno-parks/snow-king-sno-park"}
   - id: smith-butte
     name: Smith Butte
     kind: nordic

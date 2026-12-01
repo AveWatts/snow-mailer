@@ -320,6 +320,7 @@ def build_thursday(now=None, horizon_hours=None):
             "drive_s": drive_s.get(a.id), "access": access[a.id],
             "drive_via": access[a.id].name if access[a.id] else None,
             "temp_now": temp_now, "temp_weekend": temp_weekend, "ahead": ahead,
+            "thaw": analysis.thaw_days(nws_props, a.elev_ft, now, PACIFIC) if nws_props else [],
             **facts, **wk_facts,
         }
 

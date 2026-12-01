@@ -82,6 +82,20 @@ const AVY_COLORS = { 1: "#50B848", 2: "#FFF200", 3: "#F7941E", 4: "#ED1C24", 5: 
 const CENTER_NAMES = { COAA: "COAC" };
 const markers = {};
 let map, avyLayer, depthGroup, depthNow, depthAhead, camGroup;
+const camSpots = new Map();
+const OBSERVATIONS = { NWAC: "https://nwac.us/observations/", COAA: "https://coavalanche.org/pages/observations" };
+const stationName = (url) => url.split("/").pop().replace(/-(ski-area|base)$/, "").split("-")
+  .map((w) => (w === "mt" ? "Mt" : w[0].toUpperCase() + w.slice(1))).join(" ");
+
+function byDistance(cams, a) {
+  const dist = (c) => {
+    const p = camSpots.get(c.url);
+    if (!p) return Infinity;
+    const dx = (p[1] - a.lon) * Math.cos((a.lat * Math.PI) / 180);
+    return Math.hypot(dx, p[0] - a.lat);
+  };
+  return cams.map((c) => [dist(c), c]).sort((x, y) => x[0] - y[0]).map(([, c]) => c);
+}
 const spreadOption = L.layerGroup();
 const camMarkers = [];
 const camIcon = (dx, dy) => L.divIcon({ className: "", html: `<div class="cam-pin">${CAMERA}</div>`, iconSize: [14, 14], iconAnchor: [7 - dx, 7 - dy],
@@ -111,7 +125,8 @@ function dots(conf) {
 }
 
 const badge = (score, big) => `<span class="badge b${score || 0}${big ? " big" : ""}">${score || "?"}</span>`;
-const status = (s) => (s.value === "Unknown" ? `<span class="st-Unknown">Unknown</span>` : `<span class="st-${esc(s.value)}">${esc(s.value)}</span> ${dots(s.confidence)}`);
+const status = (s) => (s.value === "Unknown" ? `<span class="st-Unknown">Unknown</span>` : `<span class="st-${esc(s.value)}">${esc(s.value)}</span> ${dots(s.confidence)}${
+  s.note ? ` <span class="small">${esc(s.note)}</span>` : ""}`);
 const condition = (v) => (v.score ? `${badge(v.score)} <span class="${v.condition.confidence < 40 ? "dim" : ""}">${esc(v.condition.value)}</span> ${dots(v.condition.confidence)}` : `<span class="st-Unknown">Unknown</span>`);
 const avyChip = (v) => `<span class="chip a${AVY[v.level] ? v.level : 0}">${esc(AVY[v.level] || "No rating yet")}</span>`;
 const fmtTime = (iso, opts) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles", ...opts });
@@ -330,6 +345,8 @@ function initMap() {
   camGroup = cams;
   map.on("overlayadd overlayremove", (e) => e.layer === cams && state.data && drawMarkers());
   fetch("data/webcams.json").then((r) => r.json()).then((list) => {
+    list.forEach((c) => c.links.forEach((l) => camSpots.set(l.url, [c.lat, c.lon])));
+    if (state.selected) renderDetail();
     list.forEach((c, i) => {
       const html = `<b>${esc(c.title)}</b><br><span class="small">${esc(c.note)}</span>
         <div class="pop-thumb"></div>
@@ -610,7 +627,17 @@ function renderDetail() {
   const avy = a.avalanche && z.avalanche.some((v) => v.zone === a.avalanche.zone) ? a.avalanche : null;
   const roads = z.roads.checkpoints.map((c) => `<div class="road">${esc(c.name)} <span class="small">${esc(c.route)}</span><br>${
     c.chain_level ? `<span class="warn w-${esc(c.chain_level)}">${WARNING}${esc(c.chains)}</span>` : `<span class="small">${esc(c.chains || "No restrictions")}</span>`}${c.surface ? `<span class="small"> · ${esc(c.surface)}</span>` : ""}</div>`);
-  const cams = z.webcams.map((c) => {
+  const groomLinks = [
+    a.grooming_url && ["Grooming report", a.grooming_url],
+    ...(a.grooming_links || []).filter((g) => g.url !== a.grooming_url).map((g) => [esc(g.name), g.url]),
+  ].filter(Boolean);
+  const groomRow = a.kind === "nordic" && (groomLinks.length || a.groomed_at)
+    ? `<span class="label">Grooming</span><span>${a.groomed_at
+      ? `<div>Last groomed ${esc(fmtTime(a.groomed_at, Date.now() - Date.parse(a.groomed_at) > 60 * 864e5
+        ? { month: "short", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric", hour: "numeric" }))}</div>` : ""}<span class="links">${
+      groomLinks.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkIcon(u)}${t}</a>`).join("")}</span></span>`
+    : "";
+  const cams = byDistance(z.webcams, a).map((c) => {
     const kind = camKind(c.url);
     if (kind === "panorama") {
       const id = c.url.match(/cam-console\/(\d+)/)[1];
@@ -628,12 +655,32 @@ function renderDetail() {
   }).join("");
   const links = [
     a.resort_url && ["Resort report", a.resort_url],
-    a.grooming_url && ["Grooming", a.grooming_url],
+    ...(a.kind === "nordic" ? [] : groomLinks),
     ["Hourly forecast", `https://forecast.weather.gov/MapClick.php?lat=${a.lat}&lon=${a.lon}&FcstType=graphical`],
     ["Road conditions", z.road_link],
     ["Open in CalTopo", `https://caltopo.com/map.html#ll=${a.lat},${a.lon}&z=14`],
   ].filter(Boolean);
   const until = fmtTime(d.ahead_until, { weekday: "short", hour: "numeric" });
+  const weekday = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { weekday: "short" });
+  const clock = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`; };
+  const thaw = (a.thaw || []).filter((t) => t.freezing_level_ft != null);
+  const spring = [3, 4, 5, 6].includes(new Date().getMonth() + 1) && (a.now.depth_in ?? 0) >= d.skiable_depth[a.kind];
+  const corn = spring ? (a.thaw || []).filter((t) => t.softens) : [];
+  const st = a.mountain_station;
+  const stLine = st ? `<div><a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(stationName(st.url))} station</a> <span class="small">${
+    st.elev_ft ? `${st.elev_ft.toLocaleString()} ft · ` : ""}${esc(fmtTime(new Date(st.time).toISOString(), { hour: "numeric" }))}</span><br>${[
+    st.temp_f != null && `${Math.round(st.temp_f)}°F`,
+    st.wind_mph != null && `wind ${st.wind_dir || ""} ${Math.round(st.wind_mph)}${st.gust_mph != null ? `, gusts ${Math.round(st.gust_mph)}` : ""} mph`,
+    st.snow_24h_in != null && `${Math.round(st.snow_24h_in)} in new (24h)`,
+    st.depth_in != null && `${Math.round(st.depth_in)} in deep`,
+  ].filter(Boolean).join(" · ")}</div>` : "";
+  const thawLine = thaw.length ? `<div>Freezing level ${
+    thaw.map((t) => `${weekday(t.date)} ${t.freezing_level_ft.toLocaleString()}`).join(" · ")} ft${
+    corn.map((t) => `<br>Corn ${weekday(t.date)}: softens ~${clock(t.softens)}${t.firms ? `, firm again ~${clock(t.firms)}` : ""}`).join("")}</div>` : "";
+  const weatherRow = stLine || thawLine ? `<span class="label">Weather</span><div class="weather">${stLine}${thawLine}</div>` : "";
+  const obsUrl = avy && OBSERVATIONS[avy.center];
+  const gateLines = (a.access_roads || []).map((g) => `<div class="road"><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a><br>${
+    g.closed ? `<span class="warn w-closed">${WARNING}${esc(g.status)}</span>` : `<span class="small">${esc(g.status)}</span>`}</div>`).join("");
 
   document.getElementById("detail").innerHTML = `
     <button type="button" class="back" id="back">${CHEVRON_LEFT}${state.fromMap ? "Map" : "All areas"}</button>
@@ -643,12 +690,15 @@ function renderDetail() {
     <div class="cards">${card(a, a.now, "Now", "now")}${card(a, a.ahead, `+48h · ${esc(until)}`, "ahead")}</div>
     ${depthChart(a)}
     <div class="kv">
+      ${groomRow}
+      ${weatherRow}
       <span class="label">Avalanche</span><span>${avy
-        ? `${esc(avy.zone)} (${esc(avy.center_name)}) ${avyChip(avy)}<br><span class="small">Issued ${esc(fmtTime(avy.issued + "Z", { weekday: "short", hour: "numeric", minute: "2-digit" }))} · </span><a href="${esc(avy.link)}" target="_blank" rel="noopener">Read forecast</a>`
+        ? `${esc(avy.zone)} (${esc(avy.center_name)}) ${avyChip(avy)}<br><span class="small">Issued ${esc(fmtTime(avy.issued + "Z", { weekday: "short", hour: "numeric", minute: "2-digit" }))} · </span><a href="${esc(avy.link)}" target="_blank" rel="noopener">Read forecast</a>${
+          obsUrl ? ` · <a href="${esc(obsUrl)}" target="_blank" rel="noopener">Observations</a>` : ""}`
         : `<span class="small">No avalanche forecast covers this area.</span>`}</span>
-      <span class="label">Roads</span><span>${roads.length ? roads.join("") : ""}${z.roads.notes.map((n) => `<div class="small">${esc(n)}</div>`).join("")}${
-        !roads.length && !z.roads.notes.length ? `<span class="small">No road data</span>` : ""}</span>
-      <span class="label">Permit</span><span>${esc(z.permit)}</span>
+      <span class="label">Access</span><span>${gateLines}${roads.length ? roads.join("") : ""}${z.roads.notes.map((n) => `<div class="small">${esc(n)}</div>`).join("")}${
+        !roads.length && !z.roads.notes.length && !gateLines ? `<span class="small">No road data</span>` : ""}${
+        z.permit ? `<div class="small">${esc(z.permit)}</div>` : ""}</span>
       ${a.trips ? `<span class="label">Trip reports</span><div class="trips">${tripReports(a.trips)}</div>` : ""}
       ${cams ? `<span class="label">Webcams</span><div class="cams">${cams}</div>` : ""}
       <span class="label">Links</span><span class="links">${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkIcon(u)}${t}</a>`).join("")}</span>

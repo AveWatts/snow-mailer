@@ -1,4 +1,4 @@
-{% macro rated(r) %}{{ r.value }}{% if r.value != "Unknown" %} ({{ r.confidence }}%){% endif %}{% endmacro %}
+{% macro rated(r) %}{{ r.value }}{% if r.value != "Unknown" %} ({{ r.confidence }}%){% endif %}{% if "road closed" in r.basis %}, road closed{% endif %}{% endmacro %}
 {% macro cond(score, r) %}{% if score %}{{ score }}/5 {{ r.value }} ({{ r.confidence }}%){% else %}Unknown{% endif %}{% endmacro %}
 CASCADES SKI REPORT
 {{ generated_local.strftime("%A, %B %-d, %Y") }}. Weekend: {{ weekend_start.strftime("%a %b %-d") }} - {{ weekend_end.strftime("%a %b %-d") }}.

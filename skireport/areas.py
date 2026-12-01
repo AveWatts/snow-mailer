@@ -18,6 +18,7 @@ class Area:
     access_from: str | None = None
     access: dict | None = None
     trips: dict | None = None
+    grooming_links: list = field(default_factory=list)
 
 
 @dataclass

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import depthmap, http, report, scoring
 from .config import GOOD_DEPTH_IN, NBM_BOX, SKIABLE_DEPTH_IN
-from .sources import snodas, snotel, trips
+from .sources import gates, nwac, snodas, snotel, trips
 
 log = logging.getLogger(__name__)
 HORIZON_HOURS = 48
@@ -22,7 +22,8 @@ BACKFILL_DAYS = 14
 
 
 def _rated(r):
-    return {"value": r.value, "confidence": r.confidence}
+    return {"value": r.value, "confidence": r.confidence,
+            **({"note": scoring.ROAD_CLOSED} if scoring.ROAD_CLOSED in r.basis else {})}
 
 
 def _iso(d):
@@ -56,7 +57,7 @@ def _best(areas, view):
             v = a[view]
             if a["kind"] != kind or not v or v["depth_in"] is None:
                 continue
-            tier = scoring.tier(scoring.Rated(**v["status"]))
+            tier = scoring.tier(scoring.Rated(v["status"]["value"], v["status"]["confidence"]))
             if tier < 2:
                 cands.append((tier, -report.ski_score(v["depth_in"], v["fresh_in"] or 0), a["id"]))
         out[kind] = [aid for *_, aid in sorted(cands)[:3]]
@@ -182,6 +183,9 @@ def build(out=Path("site/data")):
     area_depth = depth_series(_previous(out, SERIES_FILE, LEGACY_SERIES_FILE), points, begin, grid_day or today, grid)
     trip_links, trip_cache = trip_reports([r["area"] for r in model["rows"].values()],
                                           _previous(out, TRIPS_FILE), today)
+    station_of = {aid: nwac.nearest(r["area"].lat, r["area"].lon) for aid, r in model["rows"].items()}
+    readings = nwac.latest(sorted({s for s in station_of.values() if s}))
+    access_roads = gates.status(list(model["rows"]), today)
     areas = []
     for z in model["zones"]:
         for r in z["rows"]:
@@ -192,10 +196,14 @@ def build(out=Path("site/data")):
                 "access": vars(r["access"]) if r["access"] else None,
                 "resort_url": (r["resort"] or {}).get("url"),
                 "grooming_url": (r["grooming"] or {}).get("url"),
+                "groomed_at": _iso((r["grooming"] or {}).get("groomed_at")),
+                "grooming_links": a.grooming_links,
                 "avalanche": r["avalanche"], "permanent_snowfield": a.permanent_snowfield,
                 "station": {"triplet": r["station_triplet"], "name": r["station"], "km": r["station_km"],
                             "elev_ft": r["station_elev_ft"]} if r["station_triplet"] else None,
-                "now": _now(r), "ahead": _ahead(r), "trips": trip_links.get(a.id),
+                "now": _now(r), "ahead": _ahead(r), "trips": trip_links.get(a.id), "thaw": r["thaw"],
+                "mountain_station": readings.get(station_of[a.id]),
+                "access_roads": access_roads.get(a.id, []),
             })
     zones = [{
         "id": z["zone"].id, "name": z["zone"].name, "state": z["zone"].state,

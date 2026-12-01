@@ -112,7 +112,25 @@ asks OpenStreetMap (Nominatim and OSRM) for the drive times. The email keeps usi
 Areas you don't drive straight to name where you park: `access_from` points at another area (the summits use
 their winter sno-park), and `access` gives a trailhead's name and coordinates (Mt Jefferson uses Pamelia Lake).
 
-`site/data/webcams.json` is the webcam list with coordinates. Edit it by hand to add or move a camera.
+`site/data/webcams.json` is the webcam list with coordinates. Edit it by hand to add or move a camera. A place's
+webcams are listed nearest first.
+
+Each place's page also shows, where available:
+
+- **Grooming** (nordic areas, first on the page): when it was last groomed and the grooming report links. Only
+  Nordic Pulse areas publish a readable last-groomed date. Other nordic sources (Teacup, Meadows Nordic, Hoodoo
+  Nordic, WA Sno-Park pages) are links, set per area in `grooming_links` in `skireport/areas.yaml`. Snowmobile club
+  reports are left out: they're updated irregularly.
+- **Weather:** the nearest NWAC mountain station within 12 km (Timberline, Meadows, Skibowl, Paradise, Camp Muir;
+  `skireport/sources/nwac.py`, read from each station page, skipped if the page changes), the day's highest
+  freezing level from the NWS hourly temperatures (3.5°F per 1,000 ft), and, March through June, corn timing:
+  after a refreeze to 30°F or colder, when the snow at the area's elevation warms past freezing and freezes again.
+- **Avalanche:** the forecast plus a link to the center's field observations (their data needs an account).
+- **Access:** live road status from the Deschutes National Forest road table (FR 16 to Three Creek, Paulina
+  Lake Rd, Cascade Lakes Hwy), published seasonal gate dates (FR 3512 to Cloud Cap, FR 83 past Marble Mountain;
+  `skireport/sources/gates.py`), the road checkpoints and the Sno-Park permit. No agency publishes Sno-Park
+  plowing status.
+
 
 Summits (and the Muir Snowfield) have a Trip reports section, set by each area's `trips` block in
 `skireport/areas.yaml` (`skireport/sources/trips.py`):
