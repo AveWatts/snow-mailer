@@ -1,0 +1,389 @@
+{
+ "generated": "2026-12-08T03:18:58.702636+00:00",
+ "areas": {
+  "timberline": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 13.4
+  },
+  "summit-pass": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 1.2
+  },
+  "meadows": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 10.2
+  },
+  "skibowl": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 1.2
+  },
+  "cooper-spur": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Unknown",
+   "depth_in": 0.4
+  },
+  "meadows-nordic": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 5.5
+  },
+  "teacup": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 2.4
+  },
+  "trillium": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.8
+  },
+  "white-river": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.6
+  },
+  "glacier-view": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.8
+  },
+  "barlow-pass": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "bennett-pass": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 2.8
+  },
+  "tilly-jane": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 10.2
+  },
+  "hood-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 39.4
+  },
+  "hoodoo": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 2.0
+  },
+  "ray-benson": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 2.0
+  },
+  "big-springs": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "maxwell-butte": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "lava-lake": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.0
+  },
+  "santiam-snopark": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 2.0
+  },
+  "potato-hill": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.6
+  },
+  "echo-basin": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.6
+  },
+  "tombstone": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.6
+  },
+  "jefferson-summit": {
+   "score": 3,
+   "label": "Firm, no new snow",
+   "status": "Open",
+   "depth_in": 30.7
+  },
+  "three-fingered-jack-summit": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 13.4
+  },
+  "washington-summit": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 11.4
+  },
+  "bachelor": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 7.5
+  },
+  "bachelor-nordic": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 7.5
+  },
+  "swampy": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.0
+  },
+  "meissner": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Unknown",
+   "depth_in": 0.0
+  },
+  "elk-lake": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Unknown",
+   "depth_in": 1.2
+  },
+  "dutchman": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 7.5
+  },
+  "three-creek-upper": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.0
+  },
+  "three-creek-lower": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.0
+  },
+  "tam-mcarthur": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 7.9
+  },
+  "north-sister-summit": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 29.9
+  },
+  "middle-sister-summit": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 28.7
+  },
+  "south-sister-summit": {
+   "score": 3,
+   "label": "Firm, no new snow",
+   "status": "Open",
+   "depth_in": 30.7
+  },
+  "broken-top-summit": {
+   "score": 2,
+   "label": "Icy, uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 18.9
+  },
+  "tumalo-mountain-summit": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 7.5
+  },
+  "bachelor-summit": {
+   "score": 2,
+   "label": "Icy, uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 13.4
+  },
+  "cinder-cone": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 9.1
+  },
+  "ball-butte": {
+   "score": 2,
+   "label": "Icy, uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 15.7
+  },
+  "ten-mile": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.4
+  },
+  "paulina-lake": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "paulina-peak-summit": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 2.4
+  },
+  "willamette-pass": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Unknown",
+   "depth_in": 0.8
+  },
+  "gold-lake": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "waldo": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "salt-creek": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.6
+  },
+  "maiden-peak-summit": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 4.7
+  },
+  "diamond-peak-summit": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 20.5
+  },
+  "three-lakes": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 3.5
+  },
+  "hemlock-butte": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 3.5
+  },
+  "crater-rim": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 8.7
+  },
+  "marys-peak": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.0
+  },
+  "pineside": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.4
+  },
+  "snowking": {
+   "score": 1,
+   "label": "No snow",
+   "status": "Closed",
+   "depth_in": 0.8
+  },
+  "smith-butte": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 7.1
+  },
+  "adams-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 300
+  },
+  "marble-mountain": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.6
+  },
+  "helens-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 55.5
+  },
+  "paradise": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 31.9
+  },
+  "muir-snowfield": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 244.1
+  }
+ }
+}
