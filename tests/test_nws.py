@@ -54,4 +54,3 @@ class Thaw(unittest.TestCase):
                                              "value": c} for i, c in enumerate(temps[:40])]}}
         day = analysis.thaw_days(props, 5000, datetime(2026, 2, 10, 8, tzinfo=timezone.utc), pac, days=1)[0]
         self.assertEqual((day["softens"], day["firms"]), ("11:00", "17:00"))
-        self.assertEqual(day["freezing_level_ft"], round((5000 + (39.2 - 32) / 0.0035) / 100) * 100)

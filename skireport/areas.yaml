@@ -103,6 +103,7 @@ zones:
     access_from: cooper-spur
   - id: hood-summit
     name: Mt Hood summit
+    climb: [{route: South Side, aspects: [S, SE]}, {route: Sunshine Route, aspects: [N, NE]}]
     kind: backcountry
     lat: 45.37362
     lon: -121.696
@@ -117,7 +118,8 @@ zones:
       - {id: 105792904, name: "South Side Route"}
       - {id: 105793182, name: "Leuthold Couloir"}
       - {id: 105796614, name: "Cooper Spur"}
-      terms: ["Hood", "Mt Hood", "Mount Hood", "Wy'east", "Hogsback", "Old Chute", "Old Chutes", "Pearly Gates", "Devil's Kitchen", "Crater Rock", "Newton Clark", "Cooper Spur", "Leuthold", "Reid Glacier", "Illumination", "Eliot Glacier", "Zigzag Glacier", "Mississippi Head"]
+      - {id: 107694618, name: "Sunshine Route"}
+      terms: ["Hood", "Mt Hood", "Mount Hood", "Wy'east", "Hogsback", "Old Chute", "Old Chutes", "Pearly Gates", "Devil's Kitchen", "Crater Rock", "Newton Clark", "Cooper Spur", "Leuthold", "Sunshine Route", "Reid Glacier", "Illumination", "Eliot Glacier", "Zigzag Glacier", "Mississippi Head"]
   webcams:
   - name: Timberline (ALERTWest)
     url: https://alertwest.live/cam-console/11141
@@ -306,6 +308,7 @@ zones:
     nws_grid: PQR/120,49
   - id: jefferson-summit
     name: Mt Jefferson summit
+    climb: [{route: South Ridge, aspects: [S, SW]}]
     kind: backcountry
     lat: 44.67431
     lon: -121.79962
@@ -326,6 +329,7 @@ zones:
       terms: ["Jefferson", "Jeff Park", "Jefferson Park", "Whitewater Glacier", "Red Saddle", "Russell Glacier"]
   - id: three-fingered-jack-summit
     name: Three Fingered Jack summit
+    climb: [{route: South Ridge, aspects: [S, SW]}]
     kind: backcountry
     lat: 44.479
     lon: -121.84319
@@ -341,6 +345,7 @@ zones:
       terms: ["Three Fingered Jack", "Three-Fingered Jack", "3FJ", "TFJ", "Canyon Creek Meadows"]
   - id: washington-summit
     name: Mt Washington summit
+    climb: [{route: North Ridge, aspects: [N, NE]}]
     kind: backcountry
     lat: 44.33222
     lon: -121.83819
@@ -463,6 +468,7 @@ zones:
     nws_grid: PDT/26,45
   - id: north-sister-summit
     name: North Sister summit
+    climb: [{route: South Ridge, aspects: [S, SW]}]
     kind: backcountry
     lat: 44.16632
     lon: -121.77044
@@ -478,6 +484,7 @@ zones:
       terms: ["North Sister", "Bowling Alley", "Thayer Glacier", "Collier Glacier"]
   - id: middle-sister-summit
     name: Middle Sister summit
+    climb: [{route: North Ridge, aspects: [N, NE]}]
     kind: backcountry
     lat: 44.14838
     lon: -121.78358
@@ -494,6 +501,7 @@ zones:
       terms: ["Middle Sister", "Hayden Glacier", "Renfrew Glacier", "Diller Glacier"]
   - id: south-sister-summit
     name: South Sister summit
+    climb: [{route: South Ridge, aspects: [S, SE]}]
     kind: backcountry
     lat: 44.1035
     lon: -121.76933
@@ -511,6 +519,7 @@ zones:
       terms: ["South Sister", "Prouty", "Lewis Glacier", "Moraine Lake", "Hodge Crest", "Teardrop Pool", "Lewis Tarn"]
   - id: broken-top-summit
     name: Broken Top summit
+    climb: [{route: Northwest Ridge, aspects: [NW, W]}]
     kind: backcountry
     lat: 44.08296
     lon: -121.6994
@@ -540,6 +549,7 @@ zones:
       terms: ["Tumalo Mountain", "Tumalo Mtn", "Tumalo Mt"]
   - id: bachelor-summit
     name: Mt Bachelor summit
+    climb: [{route: From West Village, aspects: [N, NW]}]
     kind: backcountry
     lat: 43.97922
     lon: -121.6886
@@ -691,6 +701,7 @@ zones:
       terms: ["Maiden Peak", "Maiden Saddle"]
   - id: diamond-peak-summit
     name: Diamond Peak summit
+    climb: [{route: North Ridge, aspects: [N, NE]}]
     kind: backcountry
     lat: 43.5207
     lon: -122.14961
@@ -827,6 +838,7 @@ zones:
     nws_grid: PDT/49,135
   - id: adams-summit
     name: Mt Adams summit
+    climb: [{route: South Spur, aspects: [S]}]
     kind: backcountry
     lat: 46.20242
     lon: -121.4906
@@ -863,6 +875,7 @@ zones:
     nws_grid: PQR/135,129
   - id: helens-summit
     name: Mt St. Helens summit
+    climb: [{route: Worm Flows, aspects: [S, SE]}]
     kind: backcountry
     lat: 46.1912
     lon: -122.1944
@@ -914,6 +927,24 @@ zones:
     trips:
       tay_regions: [7]
       terms: ["Muir", "Camp Muir", "Muir Snowfield", "Pebble Creek", "Anvil Rock", "McClure Rock"]
+  - id: rainier-summit
+    name: Mt Rainier summit
+    climb: [{route: Disappointment Cleaver, aspects: [SE, E]}]
+    kind: backcountry
+    lat: 46.85283
+    lon: -121.76045
+    elev_ft: 14411
+    nws_grid: SEW/136,29
+    permanent_snowfield: true
+    access_from: paradise
+    trips:
+      peakbagger: 2296
+      tay_regions: [7]
+      mountain_project:
+      - {id: 105877100, name: "Ingraham Glacier / Disappointment Cleaver"}
+      - {id: 105982534, name: "Emmons Glacier"}
+      - {id: 105906991, name: "Kautz Glacier"}
+      terms: ["Rainier", "Disappointment Cleaver", "Ingraham", "Emmons", "Kautz", "Liberty Ridge", "Fuhrer Finger", "Gibraltar Ledges"]
   webcams:
   - name: Mt Rainier - Paradise
     url: https://www.nps.gov/webcams-mora/mountain.jpg
@@ -923,3 +954,21 @@ zones:
     url: https://www.nps.gov/webcams-mora/muir_east.jpg
     group: NPS
     short: Camp Muir
+- id: methow
+  name: Methow Valley
+  state: WA
+  road_link: https://wsdot.com/travel/real-time/mountainpasses
+  permit: Methow Trails ski pass required on the groomed trails.
+  areas:
+  - id: methow-trails
+    name: Methow Trails (Mazama)
+    kind: nordic
+    lat: 48.59269
+    lon: -120.40348
+    elev_ft: 2111
+    nws_grid: OTX/54,151
+  webcams:
+  - name: SR 20 at Loup Loup Pass (WSDOT)
+    url: https://images.wsdot.wa.gov/nc/020vc21450.jpg
+    group: Road
+    short: Loup Loup Pass

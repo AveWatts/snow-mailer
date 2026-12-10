@@ -56,20 +56,29 @@ def grid_elev_ft(props):
     return None if m is None else m * 3.28084
 
 
-def hourly_temps(props, start, end, elev_ft=None):
-    """{UTC hour: °F} in [start, end), at elev_ft (the grid cell's own elevation when None)."""
-    grid_ft = grid_elev_ft(props)
-    shift = 0 if elev_ft is None or grid_ft is None else (grid_ft - elev_ft) * LAPSE_F_PER_FT
+def hourly(props, key, start, end):
+    """{UTC hour: value} of one gridpoint field in [start, end), in the field's own units."""
     out = {}
-    for v in props.get("temperature", {}).get("values", []):
+    for v in props.get(key, {}).get("values", []):
         if v["value"] is None:
             continue
         hour, end_of = _interval(v["validTime"])
         while hour < end_of:
             if start <= hour < end:
-                out[hour] = v["value"] * 9 / 5 + 32 + shift
+                out[hour] = v["value"]
             hour += timedelta(hours=1)
     return out
+
+
+def hourly_temps(props, start, end, elev_ft=None):
+    """{UTC hour: °F} in [start, end), at elev_ft (the grid cell's own elevation when None)."""
+    grid_ft = grid_elev_ft(props)
+    shift = 0 if elev_ft is None or grid_ft is None else (grid_ft - elev_ft) * LAPSE_F_PER_FT
+    return {h: c * 9 / 5 + 32 + shift for h, c in hourly(props, "temperature", start, end).items()}
+
+
+def precip_in(props, start, end):
+    return _overlap_sum(props.get("quantitativePrecipitation", {}).get("values", []), start, end, 1 / 25.4)
 
 
 def grid(grid_id):

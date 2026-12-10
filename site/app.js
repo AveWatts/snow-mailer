@@ -565,11 +565,14 @@ function card(a, v, title, mode) {
     ? [`${inches(v.depth_in)} deep (${signed(v.depth_change_in)})`,
        `${signed(v.fresh_in)} forecast snow${v.nws_snow_in != null ? ` (NWS ${signed(v.nws_snow_in)})` : ""}`,
        v.rain_in >= 0.1 ? `${v.rain_in.toFixed(1)} in rain` : null]
-    : [`${inches(v.depth_in)} deep`, `${signed(v.fresh_in)} last 48h`];
-  facts.push(`Snow level ${level(v.snow_level, a.elev_ft)}`, temps(v.temp));
+    : [`${inches(v.depth_in)} deep`, `${signed(v.fresh_in)} last 48h${v.new_7d_in != null ? ` · ${signed(v.new_7d_in)} past week` : ""}`];
+  const summitTemps = (a.summit_windows || []).some(Boolean);
+  facts.push(`Snow level ${level(v.snow_level, a.elev_ft)}`, summitTemps ? null : temps(v.temp));
+  const report = mode === "now" && a.resort_url
+    ? `<div class="links"><a href="${esc(a.resort_url)}" target="_blank" rel="noopener">${linkIcon(a.resort_url)}Resort report</a></div>` : "";
   return `<div ${cardAttrs(mode)}><div class="label">${title}</div>
     <div class="line">${status(v.status)}</div><div class="line">${condition(v)}</div>
-    <div class="facts">${facts.filter(Boolean).join("<br>")}</div></div>`;
+    <div class="facts">${facts.filter(Boolean).join("<br>")}</div>${report}</div>`;
 }
 
 function depthChart(a) {
@@ -580,9 +583,12 @@ function depthChart(a) {
   const comparable = a.station && Math.abs(a.station.elev_ft - a.elev_ft) <= 1500;
   const measured = (comparable && d.station_depth[a.station.triplet]) || [];
   if (!modeled.length && !measured.length) return "";
-  const start = modeled[modeled.length - 1];
+  const fromNow = a.now?.depth_in != null && a.ahead?.depth_in != null;
+  const start = fromNow
+    ? [new Date(Date.parse(d.ahead_until) - 48 * 3600e3).toISOString(), Math.min(CAP, a.now.depth_in)]
+    : modeled[modeled.length - 1];
   const proj = start && a.ahead?.depth_change_in != null
-    ? [d.ahead_until, Math.min(CAP, Math.max(0, start[1] + a.ahead.depth_change_in))] : null;
+    ? [d.ahead_until, Math.min(CAP, Math.max(0, fromNow ? a.ahead.depth_in : start[1] + a.ahead.depth_change_in))] : null;
   const capped = modeled.some(([, v]) => v >= CAP);
 
   const W = 320, H = 120, L0 = 30, R = 8, T = 8, B = 18;
@@ -618,7 +624,7 @@ function depthChart(a) {
     <div class="keys small">${[
       modeled.length && `<span><i class="key model"></i>Modeled at ${esc(a.name)} (NOAA SNODAS)${capped ? `, ${CAP}+ in shown at ${CAP}` : ""}</span>`,
       measured.length && `<span><i class="key line"></i>Measured at ${esc(a.station.name)}, ${a.station.elev_ft.toLocaleString()} ft</span>`,
-      proj && `<span><i class="key proj"></i>+48h projection: ${inches(proj[1])} (${signed(a.ahead.depth_change_in)})</span>`,
+      proj && `<span><i class="key proj"></i>${fromNow ? "Now to +48h, as in the cards above" : `+48h projection: ${inches(proj[1])}`}</span>`,
     ].filter(Boolean).join("")}</div></div>`;
 }
 
@@ -631,11 +637,13 @@ function renderDetail() {
     a.grooming_url && ["Grooming report", a.grooming_url],
     ...(a.grooming_links || []).filter((g) => g.url !== a.grooming_url).map((g) => [esc(g.name), g.url]),
   ].filter(Boolean);
-  const groomRow = a.kind === "nordic" && (groomLinks.length || a.groomed_at)
+  const climbDays = (a.summit_windows || []).filter(Boolean);
+  const ext = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkIcon(u)}${t}</a>`;
+  const groomRow = groomLinks.length || a.groomed_at
     ? `<span class="label">Grooming</span><span>${a.groomed_at
       ? `<div>Last groomed ${esc(fmtTime(a.groomed_at, Date.now() - Date.parse(a.groomed_at) > 60 * 864e5
         ? { month: "short", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric", hour: "numeric" }))}</div>` : ""}<span class="links">${
-      groomLinks.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkIcon(u)}${t}</a>`).join("")}</span></span>`
+      groomLinks.map(([t, u]) => ext(t, u)).join("")}</span></span>`
     : "";
   const cams = byDistance(z.webcams, a).map((c) => {
     const kind = camKind(c.url);
@@ -653,21 +661,17 @@ function renderDetail() {
     }
     return `<a href="${esc(c.url)}" target="_blank" rel="noopener" class="cam-link">${esc(c.short)}</a>`;
   }).join("");
-  const links = [
-    a.resort_url && ["Resort report", a.resort_url],
-    ...(a.kind === "nordic" ? [] : groomLinks),
-    ["Hourly forecast", `https://forecast.weather.gov/MapClick.php?lat=${a.lat}&lon=${a.lon}&FcstType=graphical`],
-    ["Road conditions", z.road_link],
-    ["Open in CalTopo", `https://caltopo.com/map.html#ll=${a.lat},${a.lon}&z=14&b=mbt&a=sf`],
-  ].filter(Boolean);
+  const forecastLink = `<div class="links">${ext("Hourly forecast", `https://forecast.weather.gov/MapClick.php?lat=${a.lat}&lon=${a.lon}&FcstType=graphical`)}</div>`;
   const until = fmtTime(d.ahead_until, { weekday: "short", hour: "numeric" });
   const weekday = (iso) => new Date(`${iso}T12:00`).toLocaleDateString(undefined, { weekday: "short" });
   const clock = (hm) => { const h = +hm.slice(0, 2); return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`; };
-  const thaw = (a.thaw || []).filter((t) => t.freezing_level_ft != null);
+  const freezingText = (x) => x.freezing_level_ft != null ? x.freezing_level_ft.toLocaleString()
+    : x.freezing_below_ft != null ? `below ${x.freezing_below_ft.toLocaleString()}` : null;
+  const thaw = (a.thaw || []).filter(freezingText);
   const spring = [3, 4, 5, 6].includes(new Date().getMonth() + 1) && (a.now.depth_in ?? 0) >= d.skiable_depth[a.kind];
   const corn = spring ? (a.thaw || []).filter((t) => t.softens) : [];
   const st = a.mountain_station;
-  const stLine = st ? `<div><a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(stationName(st.url))} station</a> <span class="small">${
+  const stLine = st ? `<div>${climbDays.length ? "Now at " : ""}<a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(stationName(st.url))} station</a> <span class="small">${
     st.elev_ft ? `${st.elev_ft.toLocaleString()} ft · ` : ""}${esc(fmtTime(new Date(st.time).toISOString(), { hour: "numeric" }))}</span><br>${[
     st.temp_f != null && `${Math.round(st.temp_f)}°F`,
     st.wind_mph != null && `wind ${st.wind_dir || ""} ${Math.round(st.wind_mph)}${st.gust_mph != null ? `, gusts ${Math.round(st.gust_mph)}` : ""} mph`,
@@ -675,9 +679,25 @@ function renderDetail() {
     st.depth_in != null && `${Math.round(st.depth_in)} in deep`,
   ].filter(Boolean).join(" · ")}</div>` : "";
   const thawLine = thaw.length ? `<div>Freezing level ${
-    thaw.map((t) => `${weekday(t.date)} ${t.freezing_level_ft.toLocaleString()}`).join(" · ")} ft${
+    thaw.map((t) => `${weekday(t.date)} ${freezingText(t)}`).join(" · ")} ft${
     corn.map((t) => `<br>Corn ${weekday(t.date)}: softens ~${clock(t.softens)}${t.firms ? `, firm again ~${clock(t.firms)}` : ""}`).join("")}</div>` : "";
-  const weatherRow = stLine || thawLine ? `<span class="label">Weather</span><div class="weather">${stLine}${thawLine}</div>` : "";
+  const thawOn = Object.fromEntries((a.thaw || []).map((t) => [t.date, t]));
+  const dayCard = (w) => {
+    const t = thawOn[w.date];
+    const freezing = freezingText(w);
+    return `<div class="sw-day${w.good ? " good" : ""}"><b>${esc(w.label)}</b><div>${esc(w.wind_from || "")} ${w.wind_mph}${
+      w.gust_mph != null ? `/${w.gust_mph}` : ""} mph</div><div class="small">${w.temp_lo_f}° to ${w.temp_hi_f}°F</div>${
+      freezing != null ? `<div class="small">Freezing level ${freezing} ft</div>` : ""}${
+      spring && t?.softens ? `<div class="small">Corn ~${clock(t.softens)}${t.firms ? `-${clock(t.firms)}` : ""}</div>` : ""}${
+      w.precip_pct != null ? `<div class="small">Precip ${w.precip_pct}%${w.precip_in ? ` · ${w.precip_in} in` : ""}</div>` : ""}${
+      w.outside.filter((o) => !/^(Wind \d|Gusts |Precip )/.test(o)).map((o) => `<div class="small">${esc(o)}</div>`).join("")}</div>`;
+  };
+  const weatherRow = climbDays.length
+    ? `<span class="label">Weather</span><div class="summit">
+      <div class="small">Summit forecast · ${a.elev_ft.toLocaleString()} ft · 6 AM-6 PM · ${a.climb.map((c) => esc(c.route)).join(", ")}</div>
+      <div class="sw-days">${climbDays.map(dayCard).join("")}</div>${stLine}${forecastLink}</div>`
+    : `<span class="label">Weather</span><div class="weather">${stLine}${thawLine}${forecastLink}</div>`;
+  const onRoute = (climbDays[0]?.on_route || []).filter((o) => o.problems.length);
   const obsUrl = avy && OBSERVATIONS[avy.center];
   const gateLines = (a.access_roads || []).map((g) => `<div class="road"><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a><br>${
     g.closed ? `<span class="warn w-closed">${WARNING}${esc(g.status)}</span>` : `<span class="small">${esc(g.status)}</span>`}</div>`).join("");
@@ -687,22 +707,22 @@ function renderDetail() {
     <p class="title">${esc(a.name)}</p>
     <div class="small">${KIND_LABEL[a.kind]} · ${a.elev_ft.toLocaleString()} ft · ${esc(z.name)}${
       driveText(a) ? ` · ${driveText(a)}${a.access ? ` to ${esc(a.access.name)}` : ""}` : a.access ? ` · access from ${esc(a.access.name)}` : ""}</div>
+    <div class="links">${ext("Open in CalTopo", `https://caltopo.com/map.html#ll=${a.lat},${a.lon}&z=14&b=mbt&a=sf`)}</div>
     <div class="cards">${card(a, a.now, "Now", "now")}${card(a, a.ahead, `+48h · ${esc(until)}`, "ahead")}</div>
     ${depthChart(a)}
     <div class="kv">
       ${groomRow}
       ${weatherRow}
       <span class="label">Avalanche</span><span>${avy
-        ? `${esc(avy.zone)} (${esc(avy.center_name)}) ${avyChip(avy)}<br><span class="small">Issued ${esc(fmtTime(avy.issued + "Z", { weekday: "short", hour: "numeric", minute: "2-digit" }))} · </span><a href="${esc(avy.link)}" target="_blank" rel="noopener">Read forecast</a>${
+        ? `${esc(avy.zone)} (${esc(avy.center_name)}) ${avyChip(avy)}<br>${
+          onRoute.map((o) => `<span class="small">On the ${esc(o.route)}: ${o.problems.map(esc).join(" · ")}</span><br>`).join("")}<span class="small">Issued ${esc(fmtTime(avy.issued + "Z", { weekday: "short", hour: "numeric", minute: "2-digit" }))} · </span><a href="${esc(avy.link)}" target="_blank" rel="noopener">Read forecast</a>${
           obsUrl ? ` · <a href="${esc(obsUrl)}" target="_blank" rel="noopener">Observations</a>` : ""}`
         : `<span class="small">No avalanche forecast covers this area.</span>`}</span>
       <span class="label">Access</span><span>${gateLines}${roads.length ? roads.join("") : ""}${z.roads.notes.map((n) => `<div class="small">${esc(n)}</div>`).join("")}${
         !roads.length && !z.roads.notes.length && !gateLines ? `<span class="small">No road data</span>` : ""}${
-        z.permit ? `<div class="small">${esc(z.permit)}</div>` : ""}</span>
+        z.permit ? `<div class="small">${esc(z.permit)}</div>` : ""}<div class="links">${ext("Road conditions", z.road_link)}</div></span>
       ${a.trips ? `<span class="label">Trip reports</span><div class="trips">${tripReports(a.trips)}</div>` : ""}
-      ${cams ? `<span class="label">Webcams</span><div class="cams">${cams}</div>` : ""}
-      <span class="label">Links</span><span class="links">${links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${linkIcon(u)}${t}</a>`).join("")}</span>
-    </div>`;
+      ${cams ? `<span class="label">Webcams</span><div class="cams">${cams}</div>` : ""}    </div>`;
   fillPanoramas(document.getElementById("detail"));
   document.getElementById("back").onclick = () => {
     const toMap = state.fromMap;

@@ -13,7 +13,7 @@ GOOD_DEPTH_IN = {"nordic": 24, "downhill": 36, "backcountry": 30}
 STORM_SNOW_IN = 12
 STORM_RAIN_ON_SNOW_IN = 1.0
 
-NBM_BOX = {"toplat": 47.4, "bottomlat": 42.4, "leftlon": -124.6, "rightlon": -120.0}
+NBM_BOX = {"toplat": 48.8, "bottomlat": 42.4, "leftlon": -124.6, "rightlon": -120.0}
 
 SNOTEL_RADIUS_KM = 30
 SNOTEL_PER_AREA = 3
@@ -23,6 +23,20 @@ SOURCE_WEIGHT = {"official": 0.95, "grooming": 0.85, "station": 0.8, "model": 0.
 SNOW_LEVEL_RISK_FT = 1000
 SNOW_LEVEL_RISK_FACTOR = 0.6
 WEEKEND_LEAD_FACTOR = 0.85
+
+# Summit windows: a day is a good window when every value is within these.
+SUMMIT_WIND_MPH = 20
+SUMMIT_GUST_MPH = 30
+SUMMIT_PRECIP_PCT = 20
+SUMMIT_PRECIP_IN = 0.05
+SUMMIT_THUNDER_PCT = 5
+SUMMIT_CHILL_F = -20
+SUMMIT_AVALANCHE_MAX = 2
+SUMMIT_DAY_HOURS = (6, 18)
+SUMMIT_CLOUD_RH = 95
+SUMMIT_CLOUD_SKY_PCT = 80
+SUMMIT_LOADING_IN = 12
+SUMMIT_LEAD_FACTOR = 0.9
 
 PERMITS = {
     "OR": "Oregon Sno-Park permit required Nov 1 - Apr 30.",

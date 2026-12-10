@@ -9,11 +9,12 @@ from bs4 import BeautifulSoup
 from .. import http
 
 log = logging.getLogger(__name__)
-PAGE = "https://www.nordic-pulse.com/ski-areas/US/OR/{}"
+PAGE = "https://www.nordic-pulse.com/ski-areas/US/{}"
 VENUES = {
-    "meissner": "Meissner-Sno-Park",
-    "bachelor-nordic": "Mt-Bachelor-Nordic-Center",
-    "elk-lake": "Elk-Lake-Resort",
+    "meissner": "OR/Meissner-Sno-Park",
+    "bachelor-nordic": "OR/Mt-Bachelor-Nordic-Center",
+    "elk-lake": "OR/Elk-Lake-Resort",
+    "methow-trails": "WA/Methow-Trails",
 }
 REPORTED = {"meadows-nordic", *VENUES}
 

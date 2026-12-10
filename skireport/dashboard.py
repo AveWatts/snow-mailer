@@ -34,7 +34,7 @@ def _now(r):
     return {
         "status": _rated(r["status"]), "score": r["score"], "condition": _rated(r["condition"]),
         "depth_in": r["depth_in"], "depth_source": r["depth_source"], "fresh_in": r["new_2d_in"],
-        "snow_level": r["snow_level_now"], "temp": r["temp_now"],
+        "new_7d_in": r["new_7d_in"], "snow_level": r["snow_level_now"], "temp": r["temp_now"],
     }
 
 
@@ -47,6 +47,17 @@ def _ahead(r):
         "depth_in": a["depth_in"], "depth_change_in": a["depth_change_in"], "fresh_in": a["fresh_in"],
         "rain_in": a["rain_in"], "nws_snow_in": a["nws_snow_in"], "snow_level": a["snow_level"], "temp": a["temp"],
     }
+
+
+SUMMIT_KEYS = ("good", "outside", "on_route", "confidence", "label", "wind_mph", "gust_mph", "wind_from",
+               "temp_lo_f", "temp_hi_f", "chill_f", "freezing_level_ft", "freezing_below_ft", "precip_pct", "precip_in", "thunder_pct", "in_cloud", "refroze",
+               "loading_in", "avalanche_text")
+
+
+def _summit_windows(r):
+    if not r["summit_windows"]:
+        return None
+    return [w and {k: w[k] for k in SUMMIT_KEYS} | {"date": w["date"].isoformat()} for w in r["summit_windows"]]
 
 
 def _best(areas, view):
@@ -204,6 +215,7 @@ def build(out=Path("site/data")):
                 "now": _now(r), "ahead": _ahead(r), "trips": trip_links.get(a.id), "thaw": r["thaw"],
                 "mountain_station": readings.get(station_of[a.id]),
                 "access_roads": access_roads.get(a.id, []),
+                "climb": a.climb, "summit_windows": _summit_windows(r),
             })
     zones = [{
         "id": z["zone"].id, "name": z["zone"].name, "state": z["zone"].state,

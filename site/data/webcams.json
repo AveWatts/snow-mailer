@@ -1257,5 +1257,18 @@
     "image": false
    }
   ]
+ },
+ {
+  "title": "SR 20 at Loup Loup Pass",
+  "lat": 48.3904,
+  "lon": -119.87925,
+  "note": "WSDOT road camera (SR 20), looking east",
+  "links": [
+   {
+    "label": "SR 20 at Loup Loup Pass",
+    "url": "https://images.wsdot.wa.gov/nc/020vc21450.jpg",
+    "image": true
+   }
+  ]
  }
 ]

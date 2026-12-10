@@ -158,6 +158,16 @@ def status_now(kind, resort, grooming, depth_in, road_closed, score, cond_conf, 
     return status_from_condition(score if depth_in is not None else None, cond_conf, "inferred from condition")
 
 
+OPERATOR_OPEN = ("resort report", "currently operating", "announced opening date", "groomed in the last 7 days")
+
+
+def operator_condition(score, cond: Rated, status: Rated):
+    """A 1/5 reading on an area its resort or groomers report open means thin cover, not unskiable: 2/5 Thin."""
+    if score == 1 and status.value == "Open" and status.basis and status.basis[0] in OPERATOR_OPEN:
+        return 2, Rated("Thin", status.confidence, [f"open per {status.basis[0]}"])
+    return score, cond
+
+
 def status_weekend(kind, now: Rated, resort, projected_depth, weekend_end, forecast_conf, score, cond_conf,
                    grooming_reported=False):
     if kind == "downhill":

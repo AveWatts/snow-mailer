@@ -8,7 +8,11 @@ from ..geo import km
 
 log = logging.getLogger(__name__)
 TRIPCHECK = "https://www.tripcheck.com/Scripts/map/data/{}.js"
-WSDOT_WHITE_PASS = "https://wsdot.com/Travel/Real-time/Service/api/MountainPass/Details/12"
+WSDOT_PASS = "https://wsdot.com/Travel/Real-time/Service/api/MountainPass/Details/{}"
+WSDOT_PASSES = {
+    "rainier": ((12, "White Pass", "US 12"),),
+    "methow": ((14, "Loup Loup Pass", "SR 20"), (1, "Blewett Pass", "US 97"), (7, "North Cascades Hwy", "SR 20")),
+}
 NPS_MORA = "https://www.nps.gov/mora/park-alerts-mora.json"
 
 RW_LOCATIONS = {
@@ -59,6 +63,8 @@ def _road_weather(zones, out):
     feats = http.get_json(TRIPCHECK.format("rw"))["features"]
     by_loc = {f["attributes"].get("locationName"): f["attributes"] for f in feats}
     for zid, locs in RW_LOCATIONS.items():
+        if zid not in out:
+            continue
         for loc in locs:
             a = by_loc.get(loc)
             if not a:
@@ -90,17 +96,25 @@ def _incidents(zones, out):
                 out[z.id]["notes"].append(note)
 
 
-def _white_pass(out):
-    c = http.get_json(WSDOT_WHITE_PASS)["condition"]
-    restr = _first_sentence((c.get("restrictionOne") or {}).get("publicPage"))
-    out["rainier"]["checkpoints"].append({
-        "name": "White Pass", "route": "US 12", "chains": restr, "chain_level": chain_level(restr),
-        "surface": _first_sentence(c.get("roadCondition")),
-    })
-    out["rainier"]["has_data"] = True
+def _wsdot_passes(out):
+    for zid, passes in WSDOT_PASSES.items():
+        if zid not in out:
+            continue
+        for pass_id, name, route in passes:
+            c = http.get_json(WSDOT_PASS.format(pass_id))["condition"]
+            surface = _first_sentence(c.get("roadCondition"))
+            restr = _first_sentence((c.get("restrictionOne") or {}).get("publicPage"))
+            if not restr and re.search(r"\bclosed\b", surface, re.I):
+                restr, surface = surface, None
+            out[zid]["checkpoints"].append({
+                "name": name, "route": route, "chains": restr, "chain_level": chain_level(restr), "surface": surface,
+            })
+            out[zid]["has_data"] = True
 
 
 def _paradise(zones, out, closed):
+    if "rainier" not in out:
+        return
     # The alerts file is served from a long-lived cache unless the request carries a fresh query string.
     for alert in http.get_json(NPS_MORA, params={"dt": int(time.time())}):
         if alert.get("title", "").startswith("Paradise Road Status") and alert.get("is_active"):
@@ -117,7 +131,7 @@ def fetch(zones, errors):
     closed = set()
     for name, fn, args in (("TripCheck road weather", _road_weather, (zones, out)),
                            ("TripCheck incidents", _incidents, (zones, out)),
-                           ("WSDOT White Pass", _white_pass, (out,)),
+                           ("WSDOT passes", _wsdot_passes, (out,)),
                            ("NPS Mount Rainier", _paradise, (zones, out, closed))):
         try:
             fn(*args)

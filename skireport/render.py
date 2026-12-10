@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
 ENV = Environment(loader=FileSystemLoader(Path(__file__).with_name("templates")),
-                  autoescape=True, trim_blocks=True, lstrip_blocks=True, undefined=StrictUndefined)
+                  autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True, undefined=StrictUndefined)
 
 
 def inches(v):

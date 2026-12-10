@@ -1,12 +1,12 @@
 """Collect every source, score every area, and assemble the data the templates render."""
 import logging
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from . import analysis, areas, history, scoring
+from . import analysis, areas, history, scoring, summit
 from .config import GOOD_DEPTH_IN, PERMITS, SITE_URL, SKIABLE_DEPTH_IN, STORM_RAIN_ON_SNOW_IN, STORM_SNOW_IN
-from .sources import avalanche, drive, nbm, nohrsc, nordic, nws, resorts, roads, snotel
+from .sources import avalanche, drive, gfs, nbm, nohrsc, nordic, nws, resorts, roads, snotel
 
 log = logging.getLogger(__name__)
 PACIFIC = ZoneInfo("America/Los_Angeles")
@@ -146,6 +146,7 @@ def area_now(a, stations, model, resort, groom, road_closed, now):
     cond = scoring.Rated(label, condition_confidence(a.kind, score, depth, scoring.SOURCE_WEIGHT[source] * depth_conf))
     status = scoring.status_now(a.kind, resort, groom, depth, road_closed, score, cond.confidence,
                                 a.id in nordic.REPORTED)
+    score, cond = scoring.operator_condition(score, cond, status)
     return state, score, cond, status, depth_conf, {
         "depth_in": depth, "depth_source": source, "station_depth_in": station_depth,
         "model_depth_in": model_depth, "resort_depth_in": resort_depth,
@@ -181,6 +182,7 @@ def project(a, state, score, cond, status, resort, steps, windows, nws_props,
     p_cond = scoring.Rated(label, condition_confidence(a.kind, p_score, proj_depth, base))
     p_status = scoring.status_weekend(a.kind, status, resort, proj_depth, end_date, fc_conf, p_score, p_cond.confidence,
                                       a.id in nordic.REPORTED)
+    p_score, p_cond = scoring.operator_condition(p_score, p_cond, p_status)
     return p_score, p_cond, p_status, {"pre": pre, "main": main, "projected_depth_in": proj_depth,
                                        "pcts": pcts, "agree": agree, "nws_total": nws_total}
 
@@ -201,6 +203,62 @@ def ahead_view(a, state, score, cond, status, resort, steps, windows, nws_props,
         "temp": nws.temps(nws_props, a.elev_ft, (fc_start, end_utc), (fc_start, end_utc))
         if nws_props else (None, None),
     }
+
+
+SUMMIT_MAX_DAYS = 5
+LOADING_HOURS = 48
+
+
+def upper_air(rows, src, now, today):
+    """GFS steps at each area's height, from the night before today through SUMMIT_MAX_DAYS days."""
+    first = datetime.combine(today, time(0), PACIFIC) - timedelta(hours=summit.REFREEZE_HOURS)
+    last = datetime.combine(today, time(0), PACIFIC) + timedelta(days=SUMMIT_MAX_DAYS)
+    run = src.run("GFS run", gfs.latest_run, now, (last - now).total_seconds() / 3600)
+    return src.run("GFS upper air", gfs.fetch, run, gfs.hours_to(run, first), gfs.hours_to(run, last),
+                   {r["area"].id: (r["area"].lat, r["area"].lon, r["area"].elev_ft) for r in rows.values()},
+                   default={}) if run else {}
+
+
+def freezing_levels(rows, series):
+    """Each thaw day's freezing level from the GFS profile over that day's 6 AM to 6 PM."""
+    for r in rows.values():
+        steps = series.get(r["area"].id, {})
+        for t in r["thaw"]:
+            start, end = summit.daytime(date.fromisoformat(t["date"]), PACIFIC)
+            values = [v for when, v in steps.items() if start <= when <= end]
+            t["freezing_level_ft"], t["freezing_below_ft"] = summit.freezing(values) if values else (None, None)
+
+
+def summit_windows(rows, src, now, now_local, mon, nbm_run, forecast, nws_grids, series):
+    """Fill each climb's row["summit_windows"] (one entry per day, None when unknown) for today through
+    Monday; returns those days."""
+    climbs = [r for r in rows.values() if r["area"].climb]
+    today = now_local.date()
+    days = [today + timedelta(days=k) for k in range(min(SUMMIT_MAX_DAYS, (mon.date() - today).days + 1))]
+    if not climbs:
+        return days
+    zones = {(r["avalanche"]["center"], r["avalanche"]["zone_id"]) for r in climbs
+             if r["avalanche"] and r["avalanche"]["center"] in FORECAST_CENTERS}
+    detail = {z: src.run(f"avalanche forecast {z[0]} {z[1]}", lambda c, zid: avalanche.detail(
+        avalanche.product(c, zid), PACIFIC), *z) for z in sorted(zones)}
+    for r in climbs:
+        a = r["area"]
+        avy = r["avalanche"]
+        loading = {}
+        for d in days:
+            start = summit.daytime(d, PACIFIC)[0]
+            snow = 0.0
+            if forecast and nbm_run:
+                h = nbm.hours_to(nbm_run, start.astimezone(timezone.utc))
+                snow += analysis.forecast_summary(forecast["steps"].get(a.id, {}), a.elev_ft,
+                                                  h - LOADING_HOURS, h)["snow_in"]
+            if start - now < timedelta(hours=LOADING_HOURS):
+                snow += r["new_2d_in"] or 0
+            loading[d] = round(snow, 1)
+        r["summit_windows"] = summit.windows(
+            a.climb, days, now, PACIFIC, series.get(a.id, {}), nws_grids.get(a.nws_grid),
+            detail.get((avy["center"], avy["zone_id"])) if avy else None, loading, today)
+    return days
 
 
 def build_thursday(now=None, horizon_hours=None):
@@ -321,9 +379,13 @@ def build_thursday(now=None, horizon_hours=None):
             "drive_via": access[a.id].name if access[a.id] else None,
             "temp_now": temp_now, "temp_weekend": temp_weekend, "ahead": ahead,
             "thaw": analysis.thaw_days(nws_props, a.elev_ft, now, PACIFIC) if nws_props else [],
+            "summit_windows": None,
             **facts, **wk_facts,
         }
 
+    series = upper_air(rows, src, now, now_local.date())
+    freezing_levels(rows, series)
+    days = summit_windows(rows, src, now, now_local, mon, run, forecast, nws_grids, series)
     zone_views = []
     for z in zones:
         zrows = sorted((rows[a.id] for a in z.areas), key=lambda r: promise(
@@ -356,6 +418,14 @@ def build_thursday(now=None, horizon_hours=None):
         cands.sort(key=lambda r: (scoring.tier(r["weekend_status"]), -r["ski_score"]))
         best[kind] = cands[:3]
 
+    climbs = [r for z in zone_views for r in z["rows"] if r["summit_windows"]]
+    weekend_days = {sat.date(), (sat + timedelta(days=1)).date()}
+    weekend = []
+    for r in climbs:
+        good = [w for w in r["summit_windows"] if w and w["good"] and w["date"] in weekend_days]
+        weekend += [(r, w) for w in good]
+    weekend.sort(key=lambda x: (x[1]["date"], -x[1]["confidence"]))
+
     openings = sorted((r["resort"]["opening_date"], r["area"].name) for r in rows.values()
                       if r["resort"] and r["resort"].get("opening_date") and r["status"].value == "Closed")
 
@@ -365,6 +435,7 @@ def build_thursday(now=None, horizon_hours=None):
         "ahead_until": ahead_utc.astimezone(PACIFIC) if horizon_hours else None, "has_drive": bool(drive_s), "generated": now, "generated_local": now_local,
         "weekend_start": sat, "weekend_end": mon - timedelta(days=1),
         "nbm_run": run, "zones": zone_views, "rows": rows, "best": best,
+        "summit_days": days, "summit_weekend": weekend,
         "errors": src.errors, "skiable_depth": SKIABLE_DEPTH_IN, "good_depth": GOOD_DEPTH_IN,
     }
 

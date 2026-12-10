@@ -104,6 +104,17 @@ class Status(unittest.TestCase):
         self.assertEqual((fresh.value, stale.value), ("Open", "Closed"))
 
 
+    def test_open_per_operator_upgrades_too_thin(self):
+        thin = scoring.Rated("Too thin", 70)
+        groomed = scoring.status_now("nordic", None, {"age_hours": 20}, 4, False, 1, 70, grooming_reported=True)
+        resort = scoring.status_now("downhill", {"status": "Open", "age_hours": 2}, None, 5, False, 1, 70)
+        inferred = scoring.status_from_condition(3, 70, "inferred from condition")
+        self.assertEqual([(s, c.value) for s, c in (scoring.operator_condition(1, thin, groomed),
+                                                     scoring.operator_condition(1, thin, resort),
+                                                     scoring.operator_condition(1, thin, inferred))],
+                         [(2, "Thin"), (2, "Thin"), (1, "Too thin")])
+
+
 class Confidence(unittest.TestCase):
 
     def test_spread(self):

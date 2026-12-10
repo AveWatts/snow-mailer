@@ -5,7 +5,8 @@ CASCADES SKI REPORT
 Map: {{ site_url }}
 
 BEST SNOW THIS WEEKEND
-Percentages are rating confidence.
+Percentages are rating confidence.{% if summit_days %} Summits show each day's summit weather, 6 AM to 6 PM: wind sustained/gust and any value outside the limits.{% endif %}
+
 {% for kind in ["nordic", "downhill", "backcountry"] %}
 {{ kind|capitalize }}:
 {% for r in best[kind] %}
@@ -27,9 +28,17 @@ Avalanche: {% for v in z.avalanche %}{{ v.zone }} ({{ v.center_name }}): {{ v.ra
   Map: {{ site_url }}#area={{ r.area.id }}
   Now:     {{ rated(r.status) }}; {{ cond(r.score, r.condition) }}; high / low {{ temps(r.temp_now) }}
   Weekend: {{ rated(r.weekend_status) }}; {{ cond(r.weekend_score, r.weekend_condition) }}; high / low {{ temps(r.temp_weekend) }}
-  Snow:    {{ r.depth_in|inches }} deep, {{ r.new_7d_in|signed }} past week{% if r.depth_change_in is not none %} ({{ r.depth_change_in|signed }}){% endif %}, {{ r.depth_change_by_sun_in|signed }} by Sun
+  Snow:    {{ r.depth_in|inches }} deep, {{ r.new_2d_in|signed }} last 48h, {{ r.new_7d_in|signed }} past week{% if r.depth_change_in is not none %} ({{ r.depth_change_in|signed }}){% endif %}, {{ r.depth_change_by_sun_in|signed }} by Sun
   Snow level (ft): now {{ level(r.snow_level_now, r.area.elev_ft) }}, Sat {{ level(r.snow_level_sat, r.area.elev_ft) }}, Sun {{ level(r.snow_level_sun, r.area.elev_ft) }}
   Hourly forecast: {{ hourly_graph(r.area) }}
+{% set sw = r.summit_windows|select|list if r.summit_windows else [] %}
+{% if sw %}
+  Summit ({% for c in r.area.climb %}{{ "; " if not loop.first }}{{ c.route }}{% for o in sw[0].on_route if o.route == c.route %}{% for p in o.problems %}{{ ": " if loop.first else ", " }}{{ p }}{% endfor %}{% endfor %}{% endfor %}):
+{% for w in r.summit_windows %}
+    {{ summit_days[loop.index0].strftime("%a") }} {% if w %}{{ "GOOD " if w.good else "     " }}{{ w.wind_from }} {{ w.wind_mph }}{% if w.gust_mph is not none %}/{{ w.gust_mph }}{% endif %} mph{% for o in w.outside if not o.startswith("Wind ") and not o.startswith("Gusts ") %}; {{ o }}{% endfor %}{% else %}-{% endif %}
+
+{% endfor %}
+{% endif %}
 {% endfor %}
 
 Roads:
@@ -44,8 +53,7 @@ Roads:
   No road data
 {% endif %}
 Permit: {{ z.permit }}
-Links: NWS forecast https://forecast.weather.gov/MapClick.php?lat={{ z.zone.areas[0].lat }}&lon={{ z.zone.areas[0].lon }}
-       Road conditions {{ z.zone.road_link }}
+Links: Road conditions {{ z.zone.road_link }}
 {% for name, url in z.resort_links %}
        {{ name }} report {{ url }}
 {% endfor %}
@@ -63,6 +71,6 @@ Webcams:
 {% endfor %}
 
 SOURCES
-Resort and grooming reports, NRCS SNOTEL, NOAA NOHRSC, NOAA National Blend of Models, NWS, avalanche.org, ODOT TripCheck, WSDOT, NPS.
+Resort and grooming reports, NRCS SNOTEL, NOAA NOHRSC, NOAA National Blend of Models, NOAA GFS, NWS, avalanche.org, ODOT TripCheck, WSDOT, NPS.
 {% if errors %}Unavailable this week: {{ errors|join(", ") }}.
 {% endif %}

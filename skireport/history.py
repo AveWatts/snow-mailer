@@ -34,6 +34,10 @@ def save_thursday(model):
                 "weekend_score": r["weekend_score"], "weekend_condition": r["weekend_condition"].value,
                 "weekend_condition_conf": r["weekend_condition"].confidence,
                 "projected_depth_in": r.get("projected_depth_in"),
+                **({"summit_windows": [w and {k: w[k] for k in (
+                    "good", "outside", "confidence", "wind_mph", "gust_mph", "temp_lo_f", "in_cloud")}
+                    | {"date": w["date"].isoformat()} for w in r["summit_windows"]]}
+                   if r.get("summit_windows") else {}),
             } for aid, r in model["rows"].items()
         },
     }

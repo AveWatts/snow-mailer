@@ -2,8 +2,9 @@
 
 A weekly email, sent Thursday mornings while there's snow, with the status and conditions of every downhill
 area, nordic area and backcountry zone in the Oregon Cascades (Crater Lake to the Columbia River), plus Mt Adams,
-Mt St. Helens and Mt Rainier (Paradise / Muir Snowfield), plus the summits of Hood, Jefferson, Three Fingered
-Jack, Washington, the three Sisters, Broken Top, Tumalo, Bachelor, Adams and St. Helens as backcountry
+Mt St. Helens, Mt Rainier (Paradise / Muir Snowfield) and the Methow Valley's nordic trails (Methow Trails, at
+the Mazama trailhead), plus the summits of Hood, Jefferson, Three Fingered
+Jack, Washington, the three Sisters, Broken Top, Tumalo, Bachelor, Adams, St. Helens and Rainier as backcountry
 objectives, plus Cinder Cone (off Bachelor's north side) and Ball Butte. Mt Bachelor the ski area and Mt
 Bachelor summit are separate places.
 
@@ -23,10 +24,41 @@ snowfall or rain-on-snow event is coming.
 | NRCS SNOTEL (AWDB API) | Measured depth, new snow, rain and freeze-thaw since the last snow |
 | NOAA NOHRSC snow analysis | Modeled depth at each area's exact point |
 | NOAA National Blend of Models (NOMADS) | Snowfall, precipitation percentiles, snow level, temperature, wind through Sunday |
-| NWS gridpoint forecast | Cross-check on NBM snowfall and snow level (forecaster-edited); disagreement lowers confidence |
+| NWS gridpoint forecast | Cross-check on NBM snowfall and snow level (forecaster-edited); disagreement lowers confidence. Precipitation chance, thunder, sky cover and gusts for summit windows |
+| NOAA GFS (NOMADS) | Wind, temperature and humidity at summit height for summit windows; each area's daily freezing level |
 | avalanche.org | NWAC / COAC danger ratings (quoted, never computed) |
 | ODOT TripCheck, WSDOT, NPS | Road closures and chain requirements |
 | OpenStreetMap (OSRM routing, Nominatim geocoding) | Drive time from `BASE_LOCATION`, normal road conditions |
+
+## Summit windows
+
+Each major summit (a `climb` list in `skireport/areas.yaml`: each route's name and the aspects it climbs; Hood has the South Side and the Sunshine Route) gets its
+summit weather for each day from today through Monday (`skireport/summit.py`), over the same daytime hours for
+every peak, 6 AM to 6 PM Pacific. A day is a **good window** when every value is within the limits in
+`skireport/config.py`. Nothing rules a day out; other days just show their data. Today uses its remaining daytime hours and drops off at 6 PM.
+
+| Value | Good window | Source |
+|---|---|---|
+| Summit wind, sustained / gust | 20 / 30 mph or less | GFS upper-air wind at the summit's height; gusts add the NWS forecast's gust spread |
+| Precipitation | 20% chance and 0.05 in or less | NWS gridpoint forecast |
+| Thunder | 5% or less | NWS |
+| Wind chill at the summit | -20°F or warmer | GFS temperature and wind |
+| Cloud | summit not in cloud (humidity 95%+ and sky cover 80%+ for half the hours) | GFS, NWS |
+| Overnight refreeze | summit at 32°F or colder in the 8 hours before 6 AM | GFS |
+| New snow | under 12 in in the 48 hours before 6 AM | SNOTEL, NBM |
+| Avalanche danger above treeline | Moderate or lower; no rating doesn't count | avalanche.org zone forecast |
+
+NWS forecast cells sit up to a few thousand feet below the summits, so summit wind comes from the GFS model's
+pressure levels (NOMADS), interpolated to the summit's height. Avalanche forecasts cover only today and tomorrow;
+a later day uses the last issued rating as its baseline ("Moderate Fri, Sat not issued"). Avalanche problems on
+the route's aspects above treeline are listed. Route conditions (crevasses, rockfall) are out of scope.
+
+In the email, each summit's row in its zone table has a strip of its days below it. When any summit has a good
+window on Saturday or Sunday, the subject line names the first two. On the dashboard, a summit's Weather row is
+its day cards followed by the nearest station's current reading, and its Avalanche row lists the problems on the
+route's aspects. The Now and +48h cards leave out temperature on
+summit pages: the NWS figure there is the grid cell's, moved up thousands of feet at a fixed rate, so the day cards'
+GFS temperature at summit height is the one shown. Each run's summit data is saved in `history/` for later checking.
 
 ## How scoring works
 
@@ -42,6 +74,8 @@ Everything is rule-based (`skireport/scoring.py`, `skireport/analysis.py`):
   - 2 Uncovered hazards (Icy, uncovered hazards with crust): between skiable and good coverage (24 / 36 / 30
     in).
   - 1 Too thin / No snow: below the skiable depth (12 in nordic, 18 in downhill, 12 in backcountry).
+  - 2 Thin, instead of 1, when the resort report (downhill) or the grooming report (nordic) says the area is
+    open: their word beats the modeled depth.
   - Rain and freeze-thaw come from the nearest SNOTEL station, with its temperatures shifted to the area's
     elevation (3.5°F per 1,000 ft).
 - **Status:**
@@ -100,7 +134,7 @@ next 48 hours of NBM snowfall and rain, by the same rule as the area projections
 classes and colors as `site/data/depth-48h.png`. Each area's detail has a season
 snow depth chart, drawn the same way everywhere: a blue line for the area's own modeled depth (SNODAS, daily
 since October 1), a gray line for the nearest SNOTEL station when it's within 1,500 ft of the area's
-elevation, and a dashed +48h projection from the blue line's last point. The modeled series lives only on the
+elevation, and a dashed line from the Now card's depth to the +48h card's depth. The modeled series lives only on the
 published site (`data/area-depth.json`): each build reads the last one back from the site, adds today, and
 fills up to 14 missing days from the SNODAS archive. `python -m skireport dashboard` writes
 `site/data/latest.json` (the same scoring as the email, plus the rolling 48-hour projection). The page reads that
@@ -119,13 +153,14 @@ webcams are listed nearest first.
 
 Each place's page also shows, where available:
 
-- **Grooming** (nordic areas, first on the page): when it was last groomed and the grooming report links. Only
+- **Grooming** (first on the page, wherever there are grooming links): when it was last groomed and the grooming report links. Only
   Nordic Pulse areas publish a readable last-groomed date. Other nordic sources (Teacup, Meadows Nordic, Hoodoo
   Nordic, WA Sno-Park pages) are links, set per area in `grooming_links` in `skireport/areas.yaml`. Snowmobile club
   reports are left out: they're updated irregularly.
-- **Weather:** the nearest NWAC mountain station within 12 km (Timberline, Meadows, Skibowl, Paradise, Camp Muir;
+- **Weather:** the NWS hourly forecast link, the nearest NWAC mountain station within 12 km (Timberline, Meadows, Skibowl, Paradise, Camp Muir;
   `skireport/sources/nwac.py`, read from each station page, skipped if the page changes), the day's highest
-  freezing level from the NWS hourly temperatures (3.5°F per 1,000 ft), and, March through June, corn timing:
+  freezing level (the highest point, 6 AM to 6 PM, where the GFS temperature profile crosses 0°C, or "below" its
+  lowest level, about 1,500-2,000 ft; the same on summit day cards), and, March through June, corn timing:
   after a refreeze to 30°F or colder, when the snow at the area's elevation warms past freezing and freezes again.
 - **Avalanche:** the forecast plus a link to the center's field observations (their data needs an account).
 - **Access:** live road status from the Deschutes National Forest road table (FR 16 to Three Creek, Paulina

@@ -42,6 +42,9 @@ def thursday(args):
     if not args.dry_run:
         history.save_thursday(model)
     subject = f"Cascades ski report - {model['generated_local']:%a %b %-d}"
+    if model["summit_weekend"]:
+        subject += " - summit window: " + ", ".join(
+            f"{r['area'].name.replace(' summit', '')} {w['label']}" for r, w in model["summit_weekend"][:2])
     _deliver("report", subject, model, args.dry_run, args.out)
 
 
