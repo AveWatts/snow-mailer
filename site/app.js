@@ -703,6 +703,11 @@ const cardAttrs = (mode) => {
   return MOBILE.matches ? cls : `${cls} data-mode="${mode}" role="button" tabindex="0" aria-pressed="${state.mode === mode}"`;
 };
 
+const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+// Points the way the wind blows, the usual map convention: a west wind's arrow points east.
+const windArrow = (from) => (COMPASS.includes(from)
+  ? `<span class="wind-arrow" style="transform:rotate(${COMPASS.indexOf(from) * 45}deg)" aria-hidden="true">↓</span>` : "");
+
 const groomSource = (url) => {
   if (/nordic-pulse\.com/.test(url)) return "Nordic Pulse";
   if (/skihood\.com/.test(url)) return "Mt Hood Meadows";
@@ -779,7 +784,9 @@ function depthChart(a) {
   if (modeled.length) svg += `<polyline fill="none" stroke="#1A4F8B" stroke-width="1.75" points="${path(modeled)}"/>`;
   if (proj) {
     const when = fmtTime(proj[0], { weekday: "short", hour: "numeric" });
-    svg += `<line x1="${x(start[0])}" y1="${y(start[1])}" x2="${x(proj[0])}" y2="${y(proj[1])}" stroke="#1A4F8B" stroke-width="1.5" stroke-dasharray="3 2"/>
+    // The line ends at SNODAS's midnight value and the cards use NOHRSC's point depth; join them so there's no gap.
+    const dashed = fromNow && modeled.length ? [modeled[modeled.length - 1], start, proj] : [start, proj];
+    svg += `<polyline fill="none" points="${path(dashed)}" stroke="#1A4F8B" stroke-width="1.5" stroke-dasharray="3 2"/>
       <circle cx="${x(proj[0])}" cy="${y(proj[1])}" r="4" fill="#fff" stroke="#1A4F8B" stroke-width="1.5"><title>${esc(when)}: ${inches(proj[1])} projected</title></circle>`;
   }
 
@@ -847,22 +854,42 @@ function renderDetail() {
     thaw.map((t) => `${weekday(t.date)} ${freezingText(t)}`).join(" · ")} ft${
     corn.map((t) => `<br>Corn <span class="small">(NWS hourly temperatures)</span> ${weekday(t.date)}: softens ~${clock(t.softens)}${t.firms ? `, firm again ~${clock(t.firms)}` : ""}`).join("")}</div>` : "";
   const thawOn = Object.fromEntries((a.thaw || []).map((t) => [t.date, t]));
-  const dayCard = (w) => {
+  const avyLevel = (w) => +Object.keys(AVY).find((k) => (w.avalanche_text || "").startsWith(AVY[k])) || 0;
+  const dayFacts = (w) => {
     const t = thawOn[w.date];
-    const freezing = freezingText(w);
-    return `<div class="sw-day${w.good ? " good" : ""}"><b>${esc(w.label)}</b><div>${esc(w.wind_from || "")} ${w.wind_mph}${
-      w.gust_mph != null ? `/${w.gust_mph}` : ""} mph</div><div class="small">${w.temp_lo_f}° to ${w.temp_hi_f}°F</div>${
-      freezing != null ? `<div class="small">Freezing level ${freezing} ft</div>` : ""}${
-      spring && t?.softens ? `<div class="small">Corn ~${clock(t.softens)}${t.firms ? `-${clock(t.firms)}` : ""}</div>` : ""}${
-      w.precip_pct != null ? `<div class="small">Precip ${w.precip_pct}%${w.precip_in ? ` · ${w.precip_in} in` : ""}</div>` : ""}${
-      w.outside.filter((o) => !/^(Wind \d|Gusts |Precip )/.test(o)).map((o) => `<div class="small">${esc(o)}</div>`).join("")}</div>`;
+    return {
+      wind: `${windArrow(w.wind_from)}${esc(w.wind_from || "")} ${w.wind_mph}${w.gust_mph != null ? `/${w.gust_mph}` : ""} mph`,
+      temp: `${w.temp_lo_f}° to ${w.temp_hi_f}°F`,
+      freezing: freezingText(w) != null ? `${freezingText(w)} ft` : "-",
+      precip: w.precip_pct != null ? `${w.precip_pct}%${w.precip_in ? ` · ${w.precip_in} in` : ""}` : "-",
+      avy: avyLevel(w) ? avyChip({ level: avyLevel(w) }) : `<span class="small">No rating</span>`,
+      corn: spring && t?.softens ? `~${clock(t.softens)}${t.firms ? `-${clock(t.firms)}` : ""}` : "",
+      tags: w.outside.filter((o) => !/^(Wind \d|Gusts |Precip |.* avalanche danger$)/.test(o))
+        .map((o) => `<span class="sw-tag">${esc(o)}</span>`).join(""),
+    };
   };
+  const facts = climbDays.map(dayFacts);
+  const ROWS = [["Wind", "wind"], ["Temp", "temp"], ["Freezing level", "freezing"], ["Precip", "precip"],
+    ["Avalanche", "avy"], ...(facts.some((f) => f.corn) ? [["Corn", "corn"]] : []), ["Limiting factors", "tags"]];
+  const good = (i) => (climbDays[i].good ? " good" : "");
+  const dayTable = `<div class="sw-table-wrap"><table class="sw-table"><thead><tr><th></th>${
+    climbDays.map((w, i) => `<th class="${good(i).trim()}">${esc(w.label)}</th>`).join("")}</tr></thead><tbody>${
+    ROWS.map(([label, key]) => `<tr><th>${label}</th>${facts.map((f, i) => `<td class="${good(i).trim()}">${f[key] || ""}</td>`).join("")}</tr>`).join("")
+  }</tbody></table></div>`;
+  const dayCards = `<div class="sw-days">${climbDays.map((w, i) => {
+    const f = facts[i];
+    return `<div class="sw-day${good(i)}"><b>${esc(w.label)}</b>
+      <div class="sw-line"><span class="sw-label">Wind</span><span>${f.wind}</span></div><div class="sw-line"><span class="sw-label">Temp</span><span>${f.temp}</span></div>
+      <div class="sw-line"><span class="sw-label">Freezing</span><span>${f.freezing}</span></div><div class="sw-line"><span class="sw-label">Precip</span><span>${f.precip}</span></div>
+      ${f.corn ? `<div class="sw-line"><span class="sw-label">Corn</span><span>${f.corn}</span></div>` : ""}<div class="sw-line"><span class="sw-label">Avalanche</span><span>${f.avy}</span></div>${
+      f.tags ? `<div class="sw-line"><span class="sw-label">Factors</span><span class="sw-tags">${f.tags}</span></div>` : ""}</div>`;
+  }).join("")}</div>`;
   const weatherRow = climbDays.length
     ? `<span class="label">Weather</span><div class="summit">
       <div class="small">Summit forecast · ${a.elev_ft.toLocaleString()} ft · 6 AM-6 PM · ${a.climb.map((c) => esc(c.route)).join(", ")}</div>
       <div class="sources">Sources: wind, temperature, humidity, freezing level: NOAA GFS at summit height; precipitation,
         thunder, sky cover and gust spread: NWS; fresh snow: SNOTEL and NOAA NBM; avalanche danger: ${esc(a.avalanche?.center_name || "avalanche center")}</div>
-      <div class="sw-days">${climbDays.map(dayCard).join("")}</div>${stLine}${forecastLink}</div>`
+      ${dayTable}${dayCards}${stLine}${forecastLink}</div>`
     : `<span class="label">Weather</span><div class="weather">${stLine}${thawLine}${forecastLink}</div>`;
   const onRoute = (climbDays[0]?.on_route || []).filter((o) => o.problems.length);
   const obsUrl = avy && OBSERVATIONS[avy.center];

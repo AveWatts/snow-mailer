@@ -131,11 +131,28 @@ h3.zone { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-sp
 .links a { display: inline-flex; align-items: center; gap: 5px; }
 #detail > .links, .card .links, .kv .links { margin-top: 4px; }
 .link-icon { width: 14px; height: 14px; border-radius: 2px; flex: none; }
-.summit { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
-.sw-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
-.sw-day { padding: 4px 6px; border: 1px solid var(--rule-2); border-radius: 3px; font-size: 13px; }
+.summit { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; container-type: inline-size; }
+.sw-table-wrap { display: none; }
+.sw-table { border-collapse: collapse; width: 100%; font-size: 13px; table-layout: fixed; }
+.sw-table tr > :first-child { width: 96px; }
+.sw-table th, .sw-table td { padding: 5px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule-2); }
+.sw-table thead th { font-weight: 600; border-bottom-color: var(--rule); }
+.sw-table tbody th { font-weight: 400; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.sw-table .good { background: #F1F8F2; }
+.sw-table thead .good { color: #2E6B33; }
+.sw-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 6px; }
+.sw-day { padding: 6px 8px; border: 1px solid var(--rule-2); border-radius: 3px; font-size: 13px; }
 .sw-day.good { background: #F1F8F2; border-color: #BFDDC3; }
 .sw-day.good b { color: #2E6B33; }
+.sw-line { display: flex; gap: 6px; }
+.sw-line + .sw-line { margin-top: 3px; }
+.sw-label { flex: 0 0 56px; font-size: 11px; color: var(--muted); line-height: 1.9; }
+.sw-tags { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3px; }
+/* Summit day chips (avalanche danger and limiting factors) share one compact size. */
+.sw-tag, .summit .chip { display: inline-block; padding: 0 5px; border-radius: 3px; font-size: 11px; line-height: 1.7; }
+.sw-tag { background: #FBEFE3; color: #8A4A12; }
+.sw-table .sw-tag { margin: 0 3px 3px 0; }
+.wind-arrow { display: inline-block; margin-right: 3px; font-weight: 700; }
 .weather { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
 .trips { display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
 .trip-src { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: var(--muted);
@@ -216,3 +233,9 @@ h3.zone { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-sp
 .sources { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 .layers-section { font-family: "Space Mono", monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin: 2px 0 3px; }
 .lg-score { margin-top: 4px; font-size: 10px; color: var(--muted); max-width: 220px; line-height: 1.35; }
+
+/* The table needs room for a label column and up to five days; narrower panels get the cards. */
+@container (min-width: 560px) {
+  .sw-table-wrap { display: block; }
+  .sw-days { display: none; }
+}
