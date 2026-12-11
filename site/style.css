@@ -212,3 +212,7 @@ h3.zone { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-sp
   #panel { height: 100%; border-left: 0; padding: 14px 16px 28px; }
   .cards { grid-template-columns: 1fr; }
 }
+
+.sources { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.layers-section { font-family: "Space Mono", monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin: 2px 0 3px; }
+.lg-score { margin-top: 4px; font-size: 10px; color: var(--muted); max-width: 220px; line-height: 1.35; }

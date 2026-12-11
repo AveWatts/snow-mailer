@@ -63,6 +63,9 @@ def bachelor(now):
     }}
 
 
+LIFT_KIND = re.compile(r"\b(Chair|Quad|Triple|Double|Express|Conveyor|Gondola|Tram|Tow)\b")
+
+
 def timberline(now):
     soup = _soup("https://timberlinelodge.com/conditions/")
     vals = {}
@@ -84,13 +87,15 @@ def timberline(now):
     for tr in soup.select("table tr"):
         tds = tr.select("td")
         dot = tr.select_one("[class*=status__color--]")
-        if tds and dot:
+        detail = " ".join(td.get_text(" ", strip=True) for td in tds[1:])
+        # The table also lists runs, parking lots, the shuttle and the snowcat; only chairs and conveyors are lifts.
+        if tds and dot and LIFT_KIND.search(detail):
             lifts[tds[0].get_text(" ", strip=True)] = "green" in " ".join(dot.get("class", []))
     base = next((v for k, v in vals.items() if k.startswith("Base Depth")), None)
     common = {"base_in": base, "new_24h_in": vals.get("24 Hours"), "new_48h_in": None,
               "new_7d_in": None, "age_hours": _age(now, updated), "opening_date": None,
               "url": "https://timberlinelodge.com/conditions/"}
-    tl = {k: v for k, v in lifts.items() if "Summit Pass" not in k and "Lot" not in k and "Snowcat" not in k}
+    tl = {k: v for k, v in lifts.items() if "Summit Pass" not in k}
     sp = {k: v for k, v in lifts.items() if "Summit Pass" in k}
     out = {}
     for area, group in (("timberline", tl), ("summit-pass", sp)):

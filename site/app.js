@@ -81,7 +81,8 @@ const LATLON =/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
 const AVY_COLORS = { 1: "#50B848", 2: "#FFF200", 3: "#F7941E", 4: "#ED1C24", 5: "#231F20", 0: "#888888" };
 const CENTER_NAMES = { COAA: "COAC" };
 const markers = {};
-let map, avyLayer, depthGroup, depthNow, depthAhead, camGroup;
+let map, avyLayer, depthGroup, depthNow, depthAhead, camGroup, snowpackGroup, stationGroup, layerControl;
+const extra = { snowpack: null, synoptic: null };
 const camSpots = new Map();
 const OBSERVATIONS = { NWAC: "https://nwac.us/observations/", COAA: "https://coavalanche.org/pages/observations" };
 const stationName = (url) => url.split("/").pop().replace(/-(ski-area|base)$/, "").split("-")
@@ -248,6 +249,11 @@ function writeHash() {
   history.replaceState(null, "", p.toString() ? `#${p}` : location.pathname);
 }
 
+const DEPTH_NAMES = ["NOHRSC", "SNOWPACK model", "Synoptic stations"];
+const MENU_ORDER = [...DEPTH_NAMES,
+  "Avalanche danger", "Webcams", "Spread overlapping markers"];
+const menuRank = (name) => (MENU_ORDER.includes(name) ? MENU_ORDER.indexOf(name) : MENU_ORDER.length);
+
 function initMap() {
   map = L.map("map", { zoomControl: true, zoomSnap: 0.1, scrollWheelZoom: false }).setView([44.9, -121.9], 7);
   // One whole zoom level per scroll step; Leaflet's own wheel zoom lands on uneven fractions with zoomSnap 0.1.
@@ -287,8 +293,38 @@ function initMap() {
     },
   });
   const layers = L.control.layers({ "Light relief": relief, "USGS topo": topo },
-    { "Snow depth (NOHRSC)": depth, "Avalanche danger": avyLayer, Webcams: cams,
-      "Spread overlapping markers": spreadOption }, { collapsed: true }).addTo(map);
+    { NOHRSC: depth, "Avalanche danger": avyLayer, Webcams: cams,
+      "Spread overlapping markers": spreadOption }, {
+    collapsed: true,
+    sortLayers: true,
+    sortFunction: (a, b, nameA, nameB) => menuRank(nameA) - menuRank(nameB),
+  }).addTo(map);
+  // Leaflet's layer menu has no sections; label the snow depth group each time the menu is redrawn.
+  const redraw = layers._update;
+  layers._update = function () {
+    redraw.call(this);
+    const group = [...this._overlaysList.querySelectorAll("label")].filter((l) => DEPTH_NAMES.includes(l.textContent.trim()));
+    if (group.length) {
+      group.forEach((label) => {
+        const input = Object.assign(label.querySelector("input"), { type: "radio", name: "snow-depth" });
+        let wasOn = false;
+        L.DomEvent.on(label, "pointerdown", () => { wasOn = input.checked; });
+        L.DomEvent.on(input, "click", () => {
+          if (!wasOn) return;
+          wasOn = false;
+          input.checked = false;
+          // Deferred: redrawing the menu mid-click detaches the target, and Leaflet would treat it as a map click.
+          const layer = this._getLayer(input.layerId).layer;
+          setTimeout(() => map.removeLayer(layer));
+        });
+      });
+      group[0].before(Object.assign(document.createElement("div"), { className: "layers-section", textContent: "Snow depth" }));
+      const last = group[group.length - 1];
+      if (last.nextElementSibling) last.after(Object.assign(document.createElement("div"), { className: "leaflet-control-layers-separator" }));
+    }
+    return this;
+  };
+  layers._update();
   if (readStore(STORE.spread) !== false) spreadOption.addTo(map);
   map.on("overlayadd overlayremove", (e) => {
     if (e.layer !== spreadOption) return;
@@ -334,13 +370,22 @@ function initMap() {
   depthLegend.onAdd = () => {
     const div = L.DomUtil.create("div", "legend");
     div.innerHTML = `<div class="lg-title">Snow depth (in)<span id="depth-when"></span></div><div class="lg-grid">${
-      DEPTH_CLASSES.map(([color, label]) => `<span><i class="sw${color ? "" : " empty"}" style="background:${color ? `#${color}` : "none"}"></i>${label}</span>`).join("")}</div>`;
+      DEPTH_CLASSES.map(([color, label]) => `<span><i class="sw${color ? "" : " empty"}" style="background:${color ? `#${color}` : "none"}"></i>${label}</span>`).join("")}</div>
+      <div class="lg-score" id="depth-score"></div>`;
+    setTimeout(syncScore);
     return div;
   };
-  const showDepthLegend = (on) => (on ? depthLegend.addTo(map) : depthLegend.remove());
-  map.on("overlayadd", (e) => { if (e.layer === depth) { showDepthLegend(true); syncDepth(); } });
-  map.on("overlayremove", (e) => e.layer === depth && showDepthLegend(false));
-  showDepthLegend(true);
+  const showDepthLegend = () => ([depth, snowpackGroup, stationGroup].some((l) => map.hasLayer(l))
+    ? depthLegend.addTo(map) : depthLegend.remove());
+  map.on("overlayadd", (e) => { showDepthLegend(); if (e.layer === depth) syncDepth(); });
+  map.on("overlayremove", showDepthLegend);
+  map.on("overlayadd overlayremove", () => setTimeout(syncScore));
+
+  snowpackGroup = L.layerGroup();
+  stationGroup = L.layerGroup();
+  showDepthLegend();
+  layerControl = layers;
+  map.on("click", snowpackPopup);
 
   camGroup = cams;
   map.on("overlayadd overlayremove", (e) => e.layer === cams && state.data && drawMarkers());
@@ -364,6 +409,105 @@ const DEPTH_CLASSES = [
   [null, "0-0.4"], ["abc1bf", "0.4-2"], ["66c1c4", "2-4"], ["63a9cb", "4-10"], ["5079c8", "10-20"], ["3c3fc2", "20-39"],
   ["5720c3", "39-59"], ["7d01bb", "59-98"], ["b404b1", "98-197"], ["a91377", "197-295"], ["992b50", "295-394"], ["8b4545", "394+"],
 ];
+
+const DEPTH_BOUNDS = [0.4, 2, 4, 10, 20, 39, 59, 98, 197, 295, 394];
+
+function depthColor(v) {
+  const i = DEPTH_BOUNDS.findIndex((b) => v < b);
+  const c = DEPTH_CLASSES[i < 0 ? DEPTH_CLASSES.length - 1 : i][0];
+  return c ? `#${c}` : "#fff";
+}
+
+const MODEL_LAYERS = [
+  ["snowpack", "snowpack.json", () => snowpackGroup, "SNOWPACK model"],
+  ["synoptic", "synoptic.json", () => stationGroup, "Synoptic stations"],
+];
+
+function loadModelLayers(available) {
+  for (const [key, file, group, label] of MODEL_LAYERS) {
+    if (!available.includes(key) || extra[key]) continue;
+    fetch(`data/${file}`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d) return;
+      extra[key] = d;
+      layerControl.addOverlay(group(), label);
+      drawModelLayers();
+    }).catch(() => {});
+  }
+}
+
+function drawModelLayers() {
+  const sp = extra.snowpack, st = extra.synoptic;
+  if (sp) {
+    const want = state.mode === "ahead" ? "ahead" : "now";
+    if (snowpackGroup.view !== want) {
+      snowpackGroup.clearLayers();
+      snowpackGroup.addLayer(L.imageOverlay(`data/${sp.images[want]}?v=${encodeURIComponent(sp.generated)}`, sp.bounds,
+        { opacity: 0.6, className: "depth-img", attribution: "SNOWPACK (SLF) on NOAA HRRR" }));
+      snowpackGroup.view = want;
+    }
+  }
+  if (st) {
+    stationGroup.clearLayers();
+    for (const s of st.stations) {
+      const when = fmtTime(s.time, { weekday: "short", hour: "numeric", minute: "2-digit" });
+      L.circleMarker([s.lat, s.lon], { radius: 6, weight: 1.5, color: "#202326", fillColor: depthColor(s.snow_depth_in), fillOpacity: 0.95 })
+        .bindPopup(`<b>${esc(s.name)}</b><br><span class="small">${esc(s.network || "")} station via Synoptic Data${
+          s.elev_ft ? ` · ${s.elev_ft.toLocaleString()} ft` : ""} · observed ${esc(when)}${state.mode === "ahead" ? " (no forecast)" : ""}</span><br>
+          ${inches(s.snow_depth_in)} deep${s.air_temp_f != null ? ` · ${Math.round(s.air_temp_f)}°F` : ""}${
+          s.wind_mph != null ? ` · wind ${Math.round(s.wind_mph)}${s.gust_mph != null ? `, gusts ${Math.round(s.gust_mph)}` : ""} mph` : ""}`)
+        .addTo(stationGroup);
+    }
+  }
+}
+
+async function snowpackValues(sp) {
+  if (!extra.snowpackValues) {
+    const res = await fetch(`data/${sp.values}?v=${encodeURIComponent(sp.generated)}`);
+    let buf = await res.arrayBuffer();
+    const head = new Uint8Array(buf, 0, 2);
+    // Some servers send the file already decompressed (Content-Encoding: gzip); only gunzip real gzip bytes.
+    if (head[0] === 0x1f && head[1] === 0x8b) {
+      buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    }
+    const n = sp.rows * sp.cols;
+    const short = (k) => new Int16Array(buf, k * n * 2, n);
+    extra.snowpackValues = {
+      now: { depth: short(0), fresh: short(1), swe: short(2), surface: new Uint8Array(buf, 6 * n * 2, n) },
+      ahead: { depth: short(3), fresh: short(4), swe: short(5), surface: new Uint8Array(buf, 6 * n * 2 + n, n) },
+    };
+  }
+  return extra.snowpackValues;
+}
+
+async function snowpackPopup(e) {
+  const sp = extra.snowpack;
+  if (!sp || !map.hasLayer(snowpackGroup)) return;
+  const r = Math.round((sp.north - e.latlng.lat) / sp.res), c = Math.round((e.latlng.lng - sp.west) / sp.res);
+  if (r < 0 || c < 0 || r >= sp.rows || c >= sp.cols) return;
+  const view = state.mode === "ahead" ? "ahead" : "now", i = r * sp.cols + c;
+  let v;
+  try { v = (await snowpackValues(sp))[view]; } catch { return; }
+  const tenths = (x) => (x < 0 ? "-" : `${(x / 10).toFixed(x >= 100 ? 0 : 1)} in`);
+  const when = fmtTime(view === "ahead" ? sp.ahead_time : sp.hrrr_through, { weekday: "short", hour: "numeric" });
+  const body = v.depth[i] < 0 ? `Not modeled here (below ${sp.min_elev_ft.toLocaleString()} ft).`
+    : `${tenths(v.depth[i])} deep · ${tenths(v.fresh[i])} new in 24h · ${tenths(v.swe[i])} water<br>
+      Surface: ${esc(sp.surfaces[v.surface[i]] || "Unknown")}`;
+  L.popup().setLatLng(e.latlng).setContent(`<span class="small">SNOWPACK model (SLF) for this 1 km cell, run on NOAA HRRR
+    weather moved to the cell's USGS elevation · ${esc(when)}</span><br>${body}<br><span class="small">Modeled since
+    ${esc(fmtTime(sp.since, { month: "short", day: "numeric" }))}; the snowpack before that started from NOAA SNODAS.</span>`).openOn(map);
+}
+
+function syncScore() {
+  const el = document.getElementById("depth-score");
+  const scores = state.data?.depth_scores?.models;
+  if (!el) return;
+  const model = map.hasLayer(snowpackGroup) ? "snowpack" : map.hasLayer(depthGroup) ? "nohrsc" : null;
+  const s = model && scores?.[model]?.[state.mode === "ahead" ? "ahead" : "now"];
+  el.textContent = !model ? "" : s?.n
+    ? `vs SNOTEL, last ${state.data.depth_scores.window_days} days: off by ${s.mae_in} in on average (bias ${
+      s.bias_in > 0 ? "+" : ""}${s.bias_in}), ${s.n} readings`
+    : "vs SNOTEL: scored once stations report for this layer's dates";
+}
 
 function syncDepth() {
   const d = state.data;
@@ -559,6 +703,12 @@ const cardAttrs = (mode) => {
   return MOBILE.matches ? cls : `${cls} data-mode="${mode}" role="button" tabindex="0" aria-pressed="${state.mode === mode}"`;
 };
 
+const groomSource = (url) => {
+  if (/nordic-pulse\.com/.test(url)) return "Nordic Pulse";
+  if (/skihood\.com/.test(url)) return "Mt Hood Meadows";
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
+};
+
 function card(a, v, title, mode) {
   if (!v) return `<div ${cardAttrs(mode)}><div class="label">${title}</div><div class="line st-Unknown">No projection</div></div>`;
   const facts = mode === "ahead"
@@ -568,11 +718,21 @@ function card(a, v, title, mode) {
     : [`${inches(v.depth_in)} deep`, `${signed(v.fresh_in)} last 48h${v.new_7d_in != null ? ` · ${signed(v.new_7d_in)} past week` : ""}`];
   const summitTemps = (a.summit_windows || []).some(Boolean);
   facts.push(`Snow level ${level(v.snow_level, a.elev_ft)}`, summitTemps ? null : temps(v.temp));
+  const depthFrom = { official: "resort report", model: "NOAA NOHRSC", station: `SNOTEL ${a.station?.name || ""}` };
+  const sources = mode === "ahead"
+    ? ["depth: Now depth plus the NOAA NBM forecast", "forecast snow: NOAA NBM, NWS cross-check", "snow level: NOAA NBM",
+       !summitTemps && "temperature: NWS"]
+    : [v.depth_source && v.depth_source !== "none" && `depth: ${depthFrom[v.depth_source]}`,
+       ...(v.new_week_source && v.new_week_source !== v.new_snow_source
+         ? [v.new_snow_source && `new snow (48h): ${v.new_snow_source}`, `new snow (week): ${v.new_week_source}`]
+         : [v.new_snow_source && `new snow: ${v.new_snow_source}`]),
+       "snow level: NOAA NBM", !summitTemps && "temperature: NWS"];
   const report = mode === "now" && a.resort_url
     ? `<div class="links"><a href="${esc(a.resort_url)}" target="_blank" rel="noopener">${linkIcon(a.resort_url)}Resort report</a></div>` : "";
   return `<div ${cardAttrs(mode)}><div class="label">${title}</div>
     <div class="line">${status(v.status)}</div><div class="line">${condition(v)}</div>
-    <div class="facts">${facts.filter(Boolean).join("<br>")}</div>${report}</div>`;
+    <div class="facts">${facts.filter(Boolean).join("<br>")}</div>
+    <div class="sources">Sources: ${esc(sources.filter(Boolean).join("; "))}</div>${report}</div>`;
 }
 
 function depthChart(a) {
@@ -585,14 +745,18 @@ function depthChart(a) {
   if (!modeled.length && !measured.length) return "";
   const fromNow = a.now?.depth_in != null && a.ahead?.depth_in != null;
   const start = fromNow
-    ? [new Date(Date.parse(d.ahead_until) - 48 * 3600e3).toISOString(), Math.min(CAP, a.now.depth_in)]
+    ? [d.generated, Math.min(CAP, a.now.depth_in)]
     : modeled[modeled.length - 1];
-  const proj = start && a.ahead?.depth_change_in != null
+  // A projection ending before the newest depth reading is from an older build than the readings, so skip it.
+  const stale = modeled.length && Date.parse(d.ahead_until) < Date.parse(modeled[modeled.length - 1][0]);
+  const proj = start && !stale && a.ahead?.depth_change_in != null
     ? [d.ahead_until, Math.min(CAP, Math.max(0, fromNow ? a.ahead.depth_in : start[1] + a.ahead.depth_change_in))] : null;
   const capped = modeled.some(([, v]) => v >= CAP);
 
   const W = 320, H = 120, L0 = 30, R = 8, T = 8, B = 18;
-  const t0 = Date.parse(d.season_start), t1 = Math.max(Date.parse(d.ahead_until), t0 + 86400000 * 30);
+  const lastDay = (pts) => (pts.length ? Date.parse(pts[pts.length - 1][0]) : 0);
+  const t0 = Date.parse(d.season_start);
+  const t1 = Math.max(Date.parse(d.ahead_until), lastDay(modeled), lastDay(measured), t0 + 86400000 * 30);
   const peak = Math.max(12, ...modeled.map(([, v]) => v), ...measured.map(([, v]) => v), proj ? proj[1] : 0);
   const step = peak > 120 ? 48 : peak > 48 ? 24 : 12;
   const top = Math.ceil(peak / step) * step;
@@ -623,15 +787,15 @@ function depthChart(a) {
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Snow depth since ${esc(d.season_start)}">${svg}</svg>
     <div class="keys small">${[
       modeled.length && `<span><i class="key model"></i>Modeled at ${esc(a.name)} (NOAA SNODAS)${capped ? `, ${CAP}+ in shown at ${CAP}` : ""}</span>`,
-      measured.length && `<span><i class="key line"></i>Measured at ${esc(a.station.name)}, ${a.station.elev_ft.toLocaleString()} ft</span>`,
-      proj && `<span><i class="key proj"></i>${fromNow ? "Now to +48h, as in the cards above" : `+48h projection: ${inches(proj[1])}`}</span>`,
+      measured.length && `<span><i class="key line"></i>Measured at ${esc(a.station.name)}, ${a.station.elev_ft.toLocaleString()} ft (NRCS SNOTEL)</span>`,
+      proj && `<span><i class="key proj"></i>${fromNow ? "Now to +48h, from the cards above (sources there)" : `+48h projection: ${inches(proj[1])}`}</span>`,
     ].filter(Boolean).join("")}</div></div>`;
 }
 
 function renderDetail() {
   const a = byId(state.selected), z = zoneOf(a), d = state.data;
   const avy = a.avalanche && z.avalanche.some((v) => v.zone === a.avalanche.zone) ? a.avalanche : null;
-  const roads = z.roads.checkpoints.map((c) => `<div class="road">${esc(c.name)} <span class="small">${esc(c.route)}</span><br>${
+  const roads = z.roads.checkpoints.map((c) => `<div class="road">${esc(c.name)} <span class="small">${esc(c.route)}${c.source ? ` · ${esc(c.source)}` : ""}</span><br>${
     c.chain_level ? `<span class="warn w-${esc(c.chain_level)}">${WARNING}${esc(c.chains)}</span>` : `<span class="small">${esc(c.chains || "No restrictions")}</span>`}${c.surface ? `<span class="small"> · ${esc(c.surface)}</span>` : ""}</div>`);
   const groomLinks = [
     a.grooming_url && ["Grooming report", a.grooming_url],
@@ -642,7 +806,8 @@ function renderDetail() {
   const groomRow = groomLinks.length || a.groomed_at
     ? `<span class="label">Grooming</span><span>${a.groomed_at
       ? `<div>Last groomed ${esc(fmtTime(a.groomed_at, Date.now() - Date.parse(a.groomed_at) > 60 * 864e5
-        ? { month: "short", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric", hour: "numeric" }))}</div>` : ""}<span class="links">${
+        ? { month: "short", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric", hour: "numeric" }))}${
+        a.grooming_url ? ` <span class="small">per ${esc(groomSource(a.grooming_url))}</span>` : ""}</div>` : ""}<span class="links">${
       groomLinks.map(([t, u]) => ext(t, u)).join("")}</span></span>`
     : "";
   const cams = byDistance(z.webcams, a).map((c) => {
@@ -671,16 +836,16 @@ function renderDetail() {
   const spring = [3, 4, 5, 6].includes(new Date().getMonth() + 1) && (a.now.depth_in ?? 0) >= d.skiable_depth[a.kind];
   const corn = spring ? (a.thaw || []).filter((t) => t.softens) : [];
   const st = a.mountain_station;
-  const stLine = st ? `<div>${climbDays.length ? "Now at " : ""}<a href="${esc(st.url)}" target="_blank" rel="noopener">${esc(stationName(st.url))} station</a> <span class="small">${
+  const stLine = st ? `<div>${climbDays.length ? "Now at " : ""}<a href="${esc(st.url)}" target="_blank" rel="noopener">NWAC ${esc(stationName(st.url))} station</a> <span class="small">${
     st.elev_ft ? `${st.elev_ft.toLocaleString()} ft · ` : ""}${esc(fmtTime(new Date(st.time).toISOString(), { hour: "numeric" }))}</span><br>${[
     st.temp_f != null && `${Math.round(st.temp_f)}°F`,
     st.wind_mph != null && `wind ${st.wind_dir || ""} ${Math.round(st.wind_mph)}${st.gust_mph != null ? `, gusts ${Math.round(st.gust_mph)}` : ""} mph`,
     st.snow_24h_in != null && `${Math.round(st.snow_24h_in)} in new (24h)`,
     st.depth_in != null && `${Math.round(st.depth_in)} in deep`,
   ].filter(Boolean).join(" · ")}</div>` : "";
-  const thawLine = thaw.length ? `<div>Freezing level ${
+  const thawLine = thaw.length ? `<div>Freezing level <span class="small">(NOAA GFS)</span> ${
     thaw.map((t) => `${weekday(t.date)} ${freezingText(t)}`).join(" · ")} ft${
-    corn.map((t) => `<br>Corn ${weekday(t.date)}: softens ~${clock(t.softens)}${t.firms ? `, firm again ~${clock(t.firms)}` : ""}`).join("")}</div>` : "";
+    corn.map((t) => `<br>Corn <span class="small">(NWS hourly temperatures)</span> ${weekday(t.date)}: softens ~${clock(t.softens)}${t.firms ? `, firm again ~${clock(t.firms)}` : ""}`).join("")}</div>` : "";
   const thawOn = Object.fromEntries((a.thaw || []).map((t) => [t.date, t]));
   const dayCard = (w) => {
     const t = thawOn[w.date];
@@ -695,6 +860,8 @@ function renderDetail() {
   const weatherRow = climbDays.length
     ? `<span class="label">Weather</span><div class="summit">
       <div class="small">Summit forecast · ${a.elev_ft.toLocaleString()} ft · 6 AM-6 PM · ${a.climb.map((c) => esc(c.route)).join(", ")}</div>
+      <div class="sources">Sources: wind, temperature, humidity, freezing level: NOAA GFS at summit height; precipitation,
+        thunder, sky cover and gust spread: NWS; fresh snow: SNOTEL and NOAA NBM; avalanche danger: ${esc(a.avalanche?.center_name || "avalanche center")}</div>
       <div class="sw-days">${climbDays.map(dayCard).join("")}</div>${stLine}${forecastLink}</div>`
     : `<span class="label">Weather</span><div class="weather">${stLine}${thawLine}${forecastLink}</div>`;
   const onRoute = (climbDays[0]?.on_route || []).filter((o) => o.problems.length);
@@ -767,6 +934,8 @@ function syncToggle() {
 function render() {
   syncToggle();
   syncDepth();
+  syncScore();
+  drawModelLayers();
   state.selected ? renderDetail() : renderList();
   drawMarkers();
   writeHash();
@@ -852,6 +1021,7 @@ async function main() {
   syncUpdated();
   if (state.selected && !byId(state.selected)) state.selected = null;
   avyLayer.addData(d.avalanche_zones || []);
+  loadModelLayers(d.layers || []);
   map.on("zoomend", drawMarkers);
   syncDepth();
   state.start = readStore(STORE.start);

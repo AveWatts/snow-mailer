@@ -44,10 +44,14 @@ def _png(index):
             + chunk(b"PLTE", palette) + chunk(b"tRNS", alpha) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
+def render(depth_in, lats, lons):
+    """(PNG bytes, [[south, west], [north, east]]) of a depth grid in inches, rows north to south; NaN is clear."""
+    res = lats[0] - lats[1]
+    classes = np.digitize(np.nan_to_num(depth_in, nan=-1), EDGES_IN)
+    bounds = [[lats[-1] - res / 2, lons[0] - res / 2], [lats[0] + res / 2, lons[-1] + res / 2]]
+    return _png(classes[_mercator_rows(lats, res)]), bounds
+
+
 def build(depth_mm, lats, lons, sums):
     """(PNG bytes, [[south, west], [north, east]]) for the projected depth over a SNODAS grid."""
-    res = lats[0] - lats[1]
-    classes = np.digitize(np.nan_to_num(project(depth_mm, lats, lons, sums), nan=-1), EDGES_IN)
-    image = _png(classes[_mercator_rows(lats, res)])
-    bounds = [[lats[-1] - res / 2, lons[0] - res / 2], [lats[0] + res / 2, lons[-1] + res / 2]]
-    return image, bounds
+    return render(project(depth_mm, lats, lons, sums), lats, lons)

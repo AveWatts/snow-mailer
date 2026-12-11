@@ -15,6 +15,8 @@ it is generated text.
 On Mondays the same workflow checks the forecast through Sunday and sends a short storm alert only if a big
 snowfall or rain-on-snow event is coming.
 
+Open work is tracked in [TODO.md](TODO.md).
+
 ## Data
 
 | Source | Used for |
@@ -26,6 +28,9 @@ snowfall or rain-on-snow event is coming.
 | NOAA National Blend of Models (NOMADS) | Snowfall, precipitation percentiles, snow level, temperature, wind through Sunday |
 | NWS gridpoint forecast | Cross-check on NBM snowfall and snow level (forecaster-edited); disagreement lowers confidence. Precipitation chance, thunder, sky cover and gusts for summit windows |
 | NOAA GFS (NOMADS) | Wind, temperature and humidity at summit height for summit windows; each area's daily freezing level |
+| NOAA HRRR (NOMADS) | Hourly weather driving the SNOWPACK map layer |
+| SLF SNOWPACK, run here | The SNOWPACK map layer (dashboard only) |
+| Synoptic Data | The weather station map layer (dashboard only; needs `SYNOPTIC_TOKEN`) |
 | avalanche.org | NWAC / COAC danger ratings (quoted, never computed) |
 | ODOT TripCheck, WSDOT, NPS | Road closures and chain requirements |
 | OpenStreetMap (OSRM routing, Nominatim geocoding) | Drive time from `BASE_LOCATION`, normal road conditions |
@@ -71,9 +76,9 @@ Everything is rule-based (`skireport/scoring.py`, `skireport/analysis.py`):
   - 3, the floor for good coverage: Rain crust, Melt-freeze crust (Spring corn March to June), Wind affected,
     or Packed / Firm, no new snow. Crust only rules out 4 and 5.
   - 2 Rain-glazed ice: at least 0.5 in of rain since the last snow, then a hard freeze.
-  - 2 Uncovered hazards (Icy, uncovered hazards with crust): between skiable and good coverage (24 / 36 / 30
+  - 2 Uncovered hazards (Icy, uncovered hazards with crust): between skiable and good coverage (15 / 36 / 30
     in).
-  - 1 Too thin / No snow: below the skiable depth (12 in nordic, 18 in downhill, 12 in backcountry).
+  - 1 Too thin / No snow: below the skiable depth (6 in nordic, 18 in downhill, 12 in backcountry).
   - 2 Thin, instead of 1, when the resort report (downhill) or the grooming report (nordic) says the area is
     open: their word beats the modeled depth.
   - Rain and freeze-thaw come from the nearest SNOTEL station, with its temperatures shifted to the area's
@@ -119,6 +124,7 @@ weights in `skireport/config.py` from that table.
    | `SMTP_APP_PASSWORD` | the app password |
    | `REPORT_TO` | where the report goes (comma-separated for more than one) |
    | `BASE_LOCATION` | optional: where you drive from, as `lat,lon` or a street address. Adds a drive time to every area. |
+   | `SYNOPTIC_TOKEN` | optional: a Synoptic Data API token. Adds the weather station layer to the dashboard. |
 
 4. Test it: Actions > ski-report > Run workflow, with "build without sending" checked. The rendered email is
    attached to the run as an artifact. Run it again unchecked to send a real one.
@@ -147,6 +153,33 @@ asks OpenStreetMap (Nominatim and OSRM) for the drive times. The email keeps usi
 
 Areas you don't drive straight to name where you park: `access_from` points at another area (the summits use
 their winter sno-park), and `access` gives a trailhead's name and coordinates (Mt Jefferson uses Pamelia Lake).
+
+The layers menu's Snow depth section has two more layers next to NOHRSC, each from one source and never blended with the others:
+
+- **SNOWPACK model** (in the Snow depth section of the layers menu): SLF's SNOWPACK snow model, run on the same 30-arc-second grid (about 1 km) as
+  the NOHRSC layer, at every cell whose ground is above 1,500 ft: about 234,000 cells (`skireport/snowpack.py`).
+  Ground elevation comes from USGS 3DEP, fetched once into `skireport/data/dem-30s.npz`. Each cell runs on NOAA
+  HRRR's hourly weather (3 km), with temperature moved from HRRR's terrain to the cell's own elevation at
+  6.5°C per km: the last 36 hours, then the newest 48-hour HRRR run for the +48h view. Each cell's modeled
+  snowpack is kept in `snowpack-state.json.gz` (in the Actions cache, too big for the site) and carried forward at
+  the next build; a cell without one starts from that day's NOAA SNODAS depth and density, so its layering only
+  reflects weather since then. Clicking the map shows the cell's depth, new snow, water content and surface type
+  (`data/snowpack-cells.bin.gz`, loaded on the first click). A build runs SNOWPACK about 470,000 times (Now and
+  +48h per cell), roughly 2 hours on GitHub's 4-core runner. The workflow compiles SNOWPACK and MeteoIO from SLF's
+  repositories at pinned commits and caches them.
+- **Only one snow depth layer shows at a time:** the Snow depth section uses radio buttons; clicking the selected one again hides it.
+
+Each build scores the NOHRSC and SNOWPACK layers against SNOTEL (`skireport/verify.py`). It saves both layers'
+depth at every SNOTEL station's grid cell in the box, for Now and +48h, under the date each value is for
+(`data/depth-scores.json`, carried between builds like the trip report cache). A later build scores each saved
+value once the station reports for that date. The depth legend shows the shown layer's average miss and bias over the
+last 14 days for the view on screen. SNODAS is nudged toward SNOTEL every day, so the NOHRSC Now score flatters it;
+the +48h scores and SNOWPACK's are a fair comparison.
+- **Synoptic stations** (in the Snow depth section): the latest snow depth, temperature and wind from every active station in the
+  box that reports snow depth (SNOTEL, NWAC, highway and other networks), from Synoptic Data. Observations only, so
+  the +48h view shows the same readings. Built only when `SYNOPTIC_TOKEN` is set.
+
+Every weather value on a place's page names its source.
 
 `site/data/webcams.json` is the webcam list with coordinates. Edit it by hand to add or move a camera. A place's
 webcams are listed nearest first.

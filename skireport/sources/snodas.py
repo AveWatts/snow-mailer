@@ -13,15 +13,16 @@ log = logging.getLogger(__name__)
 URL = "https://noaadata.apps.nsidc.org/NOAA/G02158/masked/{d:%Y}/{d:%m}_{month}/SNODAS_{d:%Y%m%d}.tar"
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 DEPTH = "us_ssmv11036tS__T0001TTNATS{d:%Y%m%d}05HP001"
+SWE = "us_ssmv11034tS__T0001TTNATS{d:%Y%m%d}05HP001"
 
 
 def _header(text):
     return {k.strip(): v.strip() for k, v in (line.split(":", 1) for line in text.splitlines() if ":" in line)}
 
 
-def _read(blob, day, box):
+def _read(blob, day, box, product=DEPTH):
     with tarfile.open(fileobj=io.BytesIO(blob)) as tar:
-        name = DEPTH.format(d=day)
+        name = product.format(d=day)
         head = _header(gzip.decompress(tar.extractfile(f"{name}.txt.gz").read()).decode())
         raw = gzip.decompress(tar.extractfile(f"{name}.dat.gz").read())
     cols, rows = int(head["Number of columns"]), int(head["Number of rows"])
@@ -36,9 +37,10 @@ def _read(blob, day, box):
     return grid, lats, lons
 
 
-def day_grid(day, box):
-    """(depth in mm with rows north to south, row latitudes, column longitudes) for one day."""
-    return _read(http.get(URL.format(d=day, month=MONTHS[day.month - 1]), timeout=180).content, day, box)
+def day_grid(day, box, product=DEPTH):
+    """(depth, or SWE with product=SWE, in mm with rows north to south, row latitudes, column longitudes) for one
+    day."""
+    return _read(http.get(URL.format(d=day, month=MONTHS[day.month - 1]), timeout=180).content, day, box, product)
 
 
 def depth(day, box, back=3):

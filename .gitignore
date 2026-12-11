@@ -10,3 +10,10 @@ site/data/depth-48h.png
 site/data/summit-depth.json
 site/data/area-depth.json
 site/data/trips.json
+site/data/snowpack.json
+site/data/snowpack-cells.bin.gz
+snowpack-state.json.gz
+site/data/snowpack-now.png
+site/data/snowpack-48h.png
+site/data/synoptic.json
+site/data/depth-scores.json

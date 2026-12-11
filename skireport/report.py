@@ -125,10 +125,13 @@ def area_now(a, stations, model, resort, groom, road_closed, now):
     new_2d = hist["new_2d_in"] if hist else 0.0
     new_3d = hist["new_3d_in"] if hist else 0.0
     new_7d = hist["new_7d_in"] if hist else 0.0
+    station_2d, station_7d = new_2d, new_7d
     if resort:
         new_2d = max(new_2d, resort.get("new_48h_in") or 0)
         new_3d = max(new_3d, resort.get("new_48h_in") or 0)
         new_7d = max(new_7d, resort.get("new_7d_in") or new_3d)
+    station_name = f"SNOTEL {nearest.station.name}" if hist else None
+    source_of = lambda value, from_station: "resort report" if value > from_station else station_name
 
     groomed_hours = groom.get("age_hours") if groom else None
     state = scoring.SnowState(
@@ -155,6 +158,7 @@ def area_now(a, stations, model, resort, groom, road_closed, now):
         "station_elev_ft": round(nearest.station.elev_ft) if nearest else None,
         "station_km": round(nearest.dist_km, 1) if nearest else None,
         "new_2d_in": round(new_2d, 1), "new_3d_in": round(new_3d, 1), "new_7d_in": round(new_7d, 1),
+        "new_snow_source": source_of(new_2d, station_2d), "new_week_source": source_of(new_7d, station_7d),
     }
 
 

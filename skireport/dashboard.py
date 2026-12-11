@@ -1,16 +1,20 @@
 """The dashboard's data file: the Thursday model plus a rolling projection, as plain JSON.
 
 Drive times are left out on purpose: the site is public and they would reveal BASE_LOCATION."""
+import gzip
 import json
 import logging
 import os
 import re
-from datetime import date, timedelta
+import shutil
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
-from . import depthmap, http, report, scoring
+import numpy as np
+
+from . import depthmap, http, report, scoring, snowpack, verify
 from .config import GOOD_DEPTH_IN, NBM_BOX, SKIABLE_DEPTH_IN
-from .sources import gates, nwac, snodas, snotel, trips
+from .sources import dem, gates, hrrr, nwac, snodas, snotel, synoptic, trips
 
 log = logging.getLogger(__name__)
 HORIZON_HOURS = 48
@@ -18,6 +22,12 @@ DEPTH_IMAGE = "depth-48h.png"
 SERIES_FILE = "area-depth.json"
 LEGACY_SERIES_FILE = "summit-depth.json"
 TRIPS_FILE = "trips.json"
+SNOWPACK_FILE = "snowpack.json"
+SNOWPACK_STATE = Path(os.environ.get("SNOWPACK_STATE", "snowpack-state.json.gz"))
+SNOWPACK_CELLS = "snowpack-cells.bin.gz"
+SNOWPACK_IMAGES = {"now": "snowpack-now.png", "ahead": "snowpack-48h.png"}
+SYNOPTIC_FILE = "synoptic.json"
+SCORES_FILE = "depth-scores.json"
 BACKFILL_DAYS = 14
 
 
@@ -34,7 +44,8 @@ def _now(r):
     return {
         "status": _rated(r["status"]), "score": r["score"], "condition": _rated(r["condition"]),
         "depth_in": r["depth_in"], "depth_source": r["depth_source"], "fresh_in": r["new_2d_in"],
-        "new_7d_in": r["new_7d_in"], "snow_level": r["snow_level_now"], "temp": r["temp_now"],
+        "new_7d_in": r["new_7d_in"], "new_snow_source": r["new_snow_source"],
+        "new_week_source": r["new_week_source"], "snow_level": r["snow_level_now"], "temp": r["temp_now"],
     }
 
 
@@ -165,6 +176,117 @@ def depth_series(previous, points, begin, last_day, grid):
     return series
 
 
+def _load_state():
+    try:
+        return json.loads(gzip.decompress(SNOWPACK_STATE.read_bytes())) if SNOWPACK_STATE.exists() else {}
+    except Exception as e:
+        log.warning("SNOWPACK state unreadable, starting over: %s", e)
+        return {}
+
+
+def _views(results, cells, shape):
+    """{"now" | "ahead": (depth, new snow in 24 h, SWE in inches with NaN where not modeled, surface index into
+    snowpack.SURFACES with 255 where not)} on the grid."""
+    views = {}
+    for k, view in enumerate(("now", "ahead")):
+        values = [np.full(shape, np.nan) for _ in range(3)]
+        kind = np.full(shape, 255, np.uint8)
+        for cell in cells:
+            out_ = (results.get(cell.id) or (None, None))[k]
+            if out_:
+                for grid, v in zip(values, out_[:3]):
+                    if v is not None:
+                        grid[cell.rc] = v
+                kind[cell.rc] = out_[3]
+        views[view] = (*values, kind)
+    return views
+
+
+def _cell_values(views):
+    """One gzipped blob for the map: for now then +48h, depth, new snow and SWE as int16 tenths of an inch (-1 where
+    not modeled), then the two surface types as uint8."""
+    tenths = lambda a: np.where(np.isnan(a), -1, np.minimum(32767, np.round(a * 10))).astype("<i2")
+    shorts = [tenths(a) for view in ("now", "ahead") for a in views[view][:3]]
+    return gzip.compress(b"".join(a.tobytes() for a in shorts + [views["now"][3], views["ahead"][3]]))
+
+
+def snowpack_layer(model, grid_day, grid):
+    """({cell id: profile} to keep, the layer's data, {file name: bytes}, {view: (time, depth grid in inches)}) for
+    the SNOWPACK grid, or Nones where SNOWPACK isn't installed. Cells without a usable profile from the last build
+    start from SNODAS depth and SWE."""
+    if not (shutil.which(snowpack.BIN) or Path(snowpack.BIN).is_file()):
+        log.info("SNOWPACK not installed; skipping its layer")
+        return None, None, None, None
+    if not grid:
+        raise RuntimeError("no SNODAS grid to place SNOWPACK cells on")
+    now = model["generated"]
+    depth_mm, lats, lons = grid
+    elev = dem.elevation_m(lats, lons)
+    rows, cols = np.nonzero(elev * 3.28084 >= snowpack.MIN_ELEV_FT)
+    points = list(zip(lats[rows], lons[cols]))
+    history = hrrr.history(now, points)
+    run, ahead = hrrr.forecast(now, history, points)
+    cells = [snowpack.Cell(f"{r}_{c}", float(lats[r]), float(lons[c]), float(elev[r, c]), j, (int(r), int(c)))
+             for j, (r, c) in enumerate(zip(rows, cols))]
+    previous = _load_state()
+    fresh = [c for c in cells if snowpack.needs_start(previous.get(c.id), history.times[0])]
+    start_depths = {}
+    if fresh:
+        swe_mm = snodas.day_grid(grid_day, NBM_BOX, snodas.SWE)[0]
+        clean = lambda v: 0.0 if np.isnan(v) else float(v)
+        start_depths = {c.id: (clean(depth_mm[c.rc]) / 1000, clean(swe_mm[c.rc])) for c in fresh}
+    states, results, failed = snowpack.run_grid(cells, previous, history, ahead, now + timedelta(hours=HORIZON_HOURS),
+                                                start_depths)
+    if not results:
+        raise RuntimeError(f"SNOWPACK ran in none of {len(cells)} cells")
+    if len(failed) > len(cells) / 10:
+        model["errors"].append(f"SNOWPACK model ({len(failed)} of {len(cells)} cells)")
+    shape = (len(lats), len(lons))
+    ahead_time = min(now + timedelta(hours=HORIZON_HOURS), (ahead.times or history.times)[-1])
+    views = _views(results, cells, shape)
+    files, bounds = {SNOWPACK_CELLS: _cell_values(views)}, None
+    for view in views:
+        files[SNOWPACK_IMAGES[view]], bounds = depthmap.render(views[view][0], lats, lons)
+    grids = {"now": (history.times[-1], views["now"][0]), "ahead": (ahead_time, views["ahead"][0])}
+    sinces = [s["since"] for s in states.values()]
+    return {**previous, **states}, {
+        "generated": _iso(now), "hrrr_through": _iso(history.times[-1]), "hrrr_run": _iso(run),
+        "ahead_time": _iso(ahead_time),
+        "since": min(sinces) if sinces else None, "res": float(lats[0] - lats[1]),
+        "north": float(lats[0]), "west": float(lons[0]), "rows": shape[0], "cols": shape[1],
+        "min_elev_ft": snowpack.MIN_ELEV_FT, "cells": len(results), "bounds": bounds, "images": SNOWPACK_IMAGES,
+        "values": SNOWPACK_CELLS, "surfaces": snowpack.SURFACES,
+    }, files, grids
+
+
+def depth_scores(model, out, today, grid_day, grid, snowpack_grids):
+    """The scores file: this build's NOHRSC and SNOWPACK depths at every SNOTEL station in the box, for now and +48h,
+    added to the last build's, with each scored once SNOTEL has reported for its date."""
+    if not grid:
+        raise RuntimeError("no SNODAS grid")
+    depth_mm, lats, lons = grid
+    # SNODAS's daily grid is for 06Z.
+    grids = {("nohrsc", "now"): (datetime.combine(grid_day, time(6), timezone.utc), depth_mm / 25.4)}
+    if model["nbm_sums"] and model["ahead_until"]:
+        grids[("nohrsc", "ahead")] = (model["ahead_until"], depthmap.project(depth_mm, lats, lons, model["nbm_sums"]))
+    for view, (when, depth) in (snowpack_grids or {}).items():
+        grids[("snowpack", view)] = (when, depth)
+    stations = [s for s in snotel.stations()
+                if NBM_BOX["bottomlat"] <= s.lat <= NBM_BOX["toplat"] and NBM_BOX["leftlon"] <= s.lon <= NBM_BOX["rightlon"]]
+    season = snotel.season_depth({s.triplet for s in stations}, today - timedelta(days=verify.KEEP_DAYS), today)
+    measured = {t: dict(rows) for t, rows in season.items()}
+    new = verify.at_stations(stations, lats, lons, grids, today)
+    return verify.update(_previous(out, SCORES_FILE), new, measured, today)
+
+
+def synoptic_layer(model):
+    """The station layer's data, or None without a SYNOPTIC_TOKEN."""
+    if not os.environ.get("SYNOPTIC_TOKEN"):
+        log.info("SYNOPTIC_TOKEN not set; skipping the station layer")
+        return None
+    return {"generated": _iso(model["generated"]), "stations": synoptic.latest()}
+
+
 def build(out=Path("site/data")):
     model = report.build_thursday(horizon_hours=HORIZON_HOURS)
     today = model["generated_local"].date()
@@ -197,6 +319,22 @@ def build(out=Path("site/data")):
     station_of = {aid: nwac.nearest(r["area"].lat, r["area"].lon) for aid, r in model["rows"].items()}
     readings = nwac.latest(sorted({s for s in station_of.values() if s}))
     access_roads = gates.status(list(model["rows"]), today)
+    layers = {}
+    try:
+        layers["state"], layers["snowpack"], layers["files"], layers["grids"] = snowpack_layer(model, grid_day, grid)
+    except Exception as e:
+        log.warning("SNOWPACK layer failed: %s", e)
+        model["errors"].append("SNOWPACK model")
+    try:
+        layers["scores"] = depth_scores(model, out, today, grid_day, grid, layers.get("grids"))
+    except Exception as e:
+        log.warning("depth scores failed: %s", e)
+        model["errors"].append("SNOTEL depth scores")
+    try:
+        layers["synoptic"] = synoptic_layer(model)
+    except Exception as e:
+        log.warning("Synoptic stations failed: %s", e)
+        model["errors"].append("Synoptic stations")
     areas = []
     for z in model["zones"]:
         for r in z["rows"]:
@@ -223,7 +361,7 @@ def build(out=Path("site/data")):
         "avalanche": z["avalanche"], "unforecast": z["unforecast"],
         "roads": z["roads"], "webcams": [_with_preview(c) for c in z["zone"].webcams],
     } for z in model["zones"]]
-    return image, trip_cache, {
+    return image, trip_cache, layers, {
         "generated": _iso(model["generated_local"]), "nbm_run": _iso(model["nbm_run"]),
         "horizon_hours": HORIZON_HOURS, "ahead_until": _iso(model["ahead_until"]),
         "skiable_depth": SKIABLE_DEPTH_IN, "good_depth": GOOD_DEPTH_IN,
@@ -233,6 +371,8 @@ def build(out=Path("site/data")):
         "depth_map_ahead": depth_map,
         "area_depth": area_depth,
         "best": {"now": _best(areas, "now"), "ahead": _best(areas, "ahead")},
+        "layers": [k for k in ("snowpack", "synoptic") if layers.get(k)],
+        "depth_scores": (layers.get("scores") or {}).get("summary"),
         "errors": [e for e in model["errors"] if e not in ("base location", "drive times")],
     }
 
@@ -241,7 +381,18 @@ def write(path):
     """The data file at `path`, plus the projected depth image, the depth series and the trip cache next to it."""
     out = Path(path).parent
     out.mkdir(parents=True, exist_ok=True)
-    image, trip_cache, data = build(out)
+    image, trip_cache, layers, data = build(out)
+    if layers.get("scores"):
+        (out / SCORES_FILE).write_text(json.dumps(layers["scores"], separators=(",", ":")))
+    for name, key in ((SNOWPACK_FILE, "snowpack"), (SYNOPTIC_FILE, "synoptic")):
+        if layers.get(key):
+            (out / name).write_text(json.dumps(layers[key], separators=(",", ":")))
+        elif key == "synoptic":
+            (out / name).unlink(missing_ok=True)
+    if layers.get("state"):
+        SNOWPACK_STATE.write_bytes(gzip.compress(json.dumps(layers["state"]).encode()))
+    for name, blob in (layers.get("files") or {}).items():
+        (out / name).write_bytes(blob)
     (out / TRIPS_FILE).write_text(json.dumps(trip_cache, separators=(",", ":")))
     (out / DEPTH_IMAGE).unlink(missing_ok=True)
     if image:

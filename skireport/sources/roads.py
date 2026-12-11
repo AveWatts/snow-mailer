@@ -71,7 +71,7 @@ def _road_weather(zones, out):
                 continue
             chains = _first_sentence(a.get("chainRestrictionDesc"))
             out[zid]["checkpoints"].append({
-                "name": CHECKPOINT_NAMES.get(loc, loc.title()), "route": _route(a.get("linkName")),
+                "name": CHECKPOINT_NAMES.get(loc, loc.title()), "route": _route(a.get("linkName")), "source": "ODOT TripCheck",
                 "chains": chains, "chain_level": chain_level(chains), "surface": a.get("pavementConditionDesc"),
             })
             out[zid]["has_data"] = True
@@ -107,7 +107,7 @@ def _wsdot_passes(out):
             if not restr and re.search(r"\bclosed\b", surface, re.I):
                 restr, surface = surface, None
             out[zid]["checkpoints"].append({
-                "name": name, "route": route, "chains": restr, "chain_level": chain_level(restr), "surface": surface,
+                "name": name, "route": route, "source": "WSDOT", "chains": restr, "chain_level": chain_level(restr), "surface": surface,
             })
             out[zid]["has_data"] = True
 

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 300
     outputs:
       go: ${{ steps.gate.outputs.go }}
     steps:
@@ -28,11 +28,45 @@ jobs:
       - if: steps.gate.outputs.go == 'true'
         id: pages
         uses: actions/configure-pages@v5
+      - if: steps.gate.outputs.go == 'true'
+        id: snowpack-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/snowpack-src
+          key: snowpack-${{ runner.os }}-161ff3cba9dc-a9a251ec7add
+      - if: steps.gate.outputs.go == 'true' && steps.snowpack-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/snowpack-src && cd ~/snowpack-src
+          git clone https://gitlabext.wsl.ch/snow-models/meteoio.git && git -C meteoio checkout 161ff3cba9dc8b8560cb57764986c98b4ef4b4db
+          git clone https://gitlabext.wsl.ch/snow-models/snowpack.git && git -C snowpack checkout a9a251ec7addb45331e1ec5ffffed6c3df57e2e3
+          for p in meteoio snowpack; do
+            cmake -S $p -B $p/build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && cmake --build $p/build -j4
+          done
+      # The modeled snowpack is too big to publish with the site, so it carries between builds in the Actions cache.
+      - if: steps.gate.outputs.go == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: snowpack-state.json.gz
+          key: snowpack-state-${{ github.run_id }}
+          restore-keys: snowpack-state-
       # No BASE_LOCATION here: the site is public.
       - if: steps.gate.outputs.go == 'true'
-        run: python -m skireport dashboard --out site/data/latest.json
+        id: dashboard
+        run: |
+          touch .build-start
+          python -m skireport dashboard --out site/data/latest.json
+          echo "state=$([ snowpack-state.json.gz -nt .build-start ] && echo new || echo old)" >> "$GITHUB_OUTPUT"
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SYNOPTIC_TOKEN: ${{ secrets.SYNOPTIC_TOKEN }}
+          SNOWPACK_BIN: /home/runner/snowpack-src/snowpack/bin/snowpack
+          LD_LIBRARY_PATH: /home/runner/snowpack-src/meteoio/lib:/home/runner/snowpack-src/snowpack/lib
+      # Saved only when this build rewrote the snowpack, so a failed run doesn't add another copy of the old one.
+      - if: steps.dashboard.outputs.state == 'new'
+        uses: actions/cache/save@v4
+        with:
+          path: snowpack-state.json.gz
+          key: snowpack-state-${{ github.run_id }}
       - if: steps.gate.outputs.go == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
