@@ -24,6 +24,21 @@ open lift).
 - [ ] Show each source's freshness (when it last returned good data), not only whether it failed this run.
 - [ ] Watch the scraped pages most likely to change: resort and grooming pages, NWAC station pages, WSDOT and TripCheck.
 
+## Testing to catch data failures
+
+The Dec 11 build lost the SNOWPACK layer because NOMADS had deleted the HRRR hours it asked for (it keeps only
+today and yesterday, UTC), and SNOTEL scoring timed out on one oversized request. Nothing in the code was wrong in a
+way a unit test could see; it depended on the time of day and another service's limits.
+
+- [ ] Edge-case tests for time windows and service limits, like the midnight-UTC HRRR window test: the +48h forecast
+      window, the SNOTEL reading dates scores are compared against, request sizes.
+- [ ] A full-build test against saved inputs: record one build's responses from every source and replay them through
+      the whole build, to catch wiring breaks (a changed signature, a missing field, a layer silently dropping out).
+- [ ] A daily live check of every source: call each one the way a build does, check the response looks sane, and
+      alert on failure (ties into the monitoring section above).
+- [ ] Treat a vanished layer as a failure: if a layer worked last build and is missing now, mark the run failed or
+      notify, instead of publishing without it and listing it under "Unavailable".
+
 ## Is the base of the app good infrastructure to build on?
 
 Review the foundation before adding much more.

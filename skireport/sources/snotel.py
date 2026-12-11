@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -6,6 +7,7 @@ from ..config import SNOTEL_PER_AREA, SNOTEL_RADIUS_KM
 from ..geo import km
 
 BASE = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1"
+log = logging.getLogger(__name__)
 ELEMENTS = ("SNWD", "WTEQ", "PREC", "TMAX", "TMIN")
 
 
@@ -68,15 +70,27 @@ def nearest(area, all_stations):
     return [(d, s) for d, s in near if d <= SNOTEL_RADIUS_KM][:SNOTEL_PER_AREA] or near[:1]
 
 
-def season_depth(triplets, begin, end):
-    """{triplet: [(date, inches), ...]} daily snow depth from begin to end."""
-    data = http.get_json(f"{BASE}/data", params={
-        "stationTriplets": ",".join(sorted(triplets)), "elements": "SNWD", "duration": "DAILY",
-        "beginDate": begin.isoformat(), "endDate": end.isoformat(),
-    })
-    return {st["stationTriplet"]: [(v["date"][:10], v["value"]) for block in st.get("data", [])
-                                   for v in block.get("values", []) if v.get("value") is not None]
-            for st in data}
+def season_depth(triplets, begin, end, batch=None):
+    """{triplet: [(date, inches), ...]} daily snow depth from begin to end. With `batch`, stations are asked for that
+    many at a time, and a batch that fails is left out instead of failing the whole call."""
+    triplets = sorted(triplets)
+    out = {}
+    for i in range(0, len(triplets), batch or len(triplets) or 1):
+        group = triplets[i:i + (batch or len(triplets))]
+        try:
+            data = http.get_json(f"{BASE}/data", params={
+                "stationTriplets": ",".join(group), "elements": "SNWD", "duration": "DAILY",
+                "beginDate": begin.isoformat(), "endDate": end.isoformat(),
+            })
+        except Exception:
+            if not batch:
+                raise
+            log.warning("SNOTEL depth for %d stations failed", len(group))
+            continue
+        out.update({st["stationTriplet"]: [(v["date"][:10], v["value"]) for block in st.get("data", [])
+                                           for v in block.get("values", []) if v.get("value") is not None]
+                    for st in data})
+    return out
 
 
 def observations(station_list, days=9, today=None):

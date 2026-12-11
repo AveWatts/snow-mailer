@@ -111,12 +111,15 @@ def _fetch(jobs, points, like=None, workers=4):
 
 
 def history(now, points):
-    """The last HISTORY_HOURS hours to the newest published hour: each hourly run's 1-hour forecast."""
+    """Up to HISTORY_HOURS hours to the newest published hour: each hourly run's 1-hour forecast. NOMADS keeps only
+    today's and yesterday's (UTC) runs, so shortly after midnight UTC the window starts at yesterday's 00Z."""
     base = now.replace(minute=0, second=0, microsecond=0)
     newest = next((base - timedelta(hours=b) for b in range(0, 4) if _published(base - timedelta(hours=b), 1)), None)
     if newest is None:
         raise RuntimeError("no HRRR run published in the last 3 hours")
-    return _fetch([(newest - timedelta(hours=b), 1) for b in range(HISTORY_HOURS)], points)
+    oldest_kept = newest.replace(hour=0) - timedelta(days=1)
+    runs = [newest - timedelta(hours=b) for b in range(HISTORY_HOURS)]
+    return _fetch([(r, 1) for r in runs if r >= oldest_kept], points)
 
 
 def forecast(now, history_series, points, hours=LONG_RUN_HOURS):

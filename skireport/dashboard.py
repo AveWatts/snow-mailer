@@ -273,10 +273,14 @@ def depth_scores(model, out, today, grid_day, grid, snowpack_grids):
         grids[("snowpack", view)] = (when, depth)
     stations = [s for s in snotel.stations()
                 if NBM_BOX["bottomlat"] <= s.lat <= NBM_BOX["toplat"] and NBM_BOX["leftlon"] <= s.lon <= NBM_BOX["rightlon"]]
-    season = snotel.season_depth({s.triplet for s in stations}, today - timedelta(days=verify.KEEP_DAYS), today)
-    measured = {t: dict(rows) for t, rows in season.items()}
     new = verify.at_stations(stations, lats, lons, grids, today)
-    return verify.update(_previous(out, SCORES_FILE), new, measured, today)
+    previous = _previous(out, SCORES_FILE)
+    # Only the dates still waiting to be scored, in small batches: SNOTEL's service times out on big requests.
+    waiting = [p["valid"] for p in (*(previous.get("pending") or {}).values(), *new)]
+    begin = max(date.fromisoformat(min(waiting)), today - timedelta(days=verify.KEEP_DAYS)) if waiting else today
+    season = snotel.season_depth({s.triplet for s in stations}, begin, today, batch=25)
+    measured = {t: dict(rows) for t, rows in season.items()}
+    return verify.update(previous, new, measured, today)
 
 
 def synoptic_layer(model):

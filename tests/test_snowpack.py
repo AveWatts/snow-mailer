@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -49,6 +50,15 @@ def series(hours, offset=0):
     times = [START + timedelta(hours=h) for h in range(offset, offset + hours)]
     fields = {k: np.arange(offset, offset + hours, dtype=float)[:, None] for k in hrrr.WEATHER}
     return hrrr.Series(times, fields, np.array([1800.0]), np.array([7]), np.array([0]))
+
+
+class HistoryWindow(unittest.TestCase):
+    def test_never_asks_for_runs_nomads_has_deleted(self):
+        now = datetime(2027, 1, 11, 2, 5, tzinfo=timezone.utc)
+        with mock.patch.object(hrrr, "_published", return_value=True), \
+                mock.patch.object(hrrr, "_fetch", side_effect=lambda jobs, points: jobs):
+            jobs = hrrr.history(now, [(45.0, -121.0)])
+        self.assertEqual((min(r for r, _ in jobs), len(jobs)), (datetime(2027, 1, 10, tzinfo=timezone.utc), 27))
 
 
 class SeriesTests(unittest.TestCase):
