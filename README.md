@@ -84,7 +84,8 @@ Everything is rule-based (`skireport/scoring.py`, `skireport/analysis.py`):
   - Rain and freeze-thaw come from the nearest SNOTEL station, with its temperatures shifted to the area's
     elevation (3.5°F per 1,000 ft).
 - **Status:**
-  - Downhill uses the resort's own report.
+  - Downhill uses the resort's own report. A closed resort's base depth is ignored when it's below the resort's own
+    24-hour snowfall (a base left at 0 after a storm), and the depth falls back to NOHRSC or SNOTEL.
   - Groomed nordic uses the grooming report.
   - Sno-parks and backcountry are inferred from snow depth and road status.
 - **Weekend:** the current snowpack, projected forward with the NBM forecast.
@@ -140,7 +141,13 @@ next 48 hours of NBM snowfall and rain, by the same rule as the area projections
 classes and colors as `site/data/depth-48h.png`. Each area's detail has a season
 snow depth chart, drawn the same way everywhere: a blue line for the area's own modeled depth (SNODAS, daily
 since October 1), a gray line for the nearest SNOTEL station when it's within 1,500 ft of the area's
-elevation, and a dashed line from the Now card's depth to the +48h card's depth. The modeled series lives only on the
+elevation, and a dashed line from the Now card's depth to the +48h card's depth.
+
+When that station is also within 25 km, opening the area's page reads the station's last 3 days of hourly depth
+and water content straight from the NRCS AWDB API (no key; it allows browser requests). The Now card then shows
+the live depth (median of the last 3 good hours) with the station and time, the 48-hour gain if it's larger than the
+build's, and the build time its rating came from; the chart's gray line extends through the latest hour. Hourly
+readings needing snow lighter than about 4% water are sensor spikes and are dropped. The modeled series lives only on the
 published site (`data/area-depth.json`): each build reads the last one back from the site, adds today, and
 fills up to 14 missing days from the SNODAS archive. `python -m skireport dashboard` writes
 `site/data/latest.json` (the same scoring as the email, plus the rolling 48-hour projection). The page reads that

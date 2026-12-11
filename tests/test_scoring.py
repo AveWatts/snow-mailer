@@ -122,5 +122,18 @@ class Confidence(unittest.TestCase):
                            scoring.forecast_spread({10: 0.1, 50: 1.0, 90: 3.0}))
 
 
+class ResortBase(unittest.TestCase):
+    def test_closed_resort_with_stale_base_is_ignored(self):
+        from skireport.report import resort_base
+        self.assertIsNone(resort_base({"status": "Closed", "base_in": 0.0, "new_24h_in": 12.5}))
+
+    def test_open_or_consistent_base_is_kept(self):
+        from skireport.report import resort_base
+        self.assertEqual(resort_base({"status": "Open", "base_in": 0.0, "new_24h_in": 12.5}), 0.0)
+        self.assertEqual(resort_base({"status": "Closed", "base_in": 30.0, "new_24h_in": 4}), 30.0)
+        self.assertIsNone(resort_base(None))
+
+
 if __name__ == "__main__":
     unittest.main()
+

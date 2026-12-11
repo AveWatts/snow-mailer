@@ -99,6 +99,16 @@ def condition_confidence(kind, score, depth, base):
     return scoring.pct(base)
 
 
+def resort_base(resort):
+    """The resort's reported base, unless a closed resort left it below its own new snow."""
+    if not resort or resort.get("base_in") is None:
+        return None
+    base, new = resort["base_in"], resort.get("new_24h_in") or 0
+    if resort.get("status") == "Closed" and base < new:
+        return None
+    return base
+
+
 def area_now(a, stations, model, resort, groom, road_closed, now):
     nearest = stations[0] if stations else None
     hist = analysis.observed_history(nearest, a.elev_ft - nearest.station.elev_ft) if nearest else None
@@ -107,7 +117,7 @@ def area_now(a, stations, model, resort, groom, road_closed, now):
     if model_depth is not None:
         # NOHRSC counts glacier ice as snowpack (Adams reads over 1,600 in).
         model_depth = min(model_depth, GLACIER_CAP_IN)
-    resort_depth = resort.get("base_in") if resort else None
+    resort_depth = resort_base(resort)
     comparable_station = station_depth if nearest and abs(nearest.station.elev_ft - a.elev_ft) <= 1500 else None
 
     if resort_depth is not None:

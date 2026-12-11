@@ -72,7 +72,7 @@ function camKind(url) {
 const CAMERA = `<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2"/><circle cx="12" cy="13" r="3"/></svg>`;
 
 const state = { mode: "now", kind: "all", openOnly: false, selected: null, data: null,
-  start: null, drive: null, startOpen: false, startError: "", startBusy: false };
+  start: null, drive: null, startOpen: false, startError: "", startBusy: false, live: {} };
 const STORE = { start: "skireport.start", drive: "skireport.drive", skip: "skireport.skipStart", spread: "skireport.spread" };
 const WARNING = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M10.36 3.6 1.9 17.7a1.9 1.9 0 0 0 1.64 2.85h16.9a1.9 1.9 0 0 0 1.64-2.85L13.64 3.6a1.9 1.9 0 0 0-3.28 0zM12 17h.01"/></svg>`;
 const CHEVRON_LEFT = `<svg viewBox="0 0 6 9" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 .9 1.3 4.5 5 8.1"/></svg>`;
@@ -714,6 +714,56 @@ const groomSource = (url) => {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 };
 
+const AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data";
+const LIVE_TTL = 10 * 60e3;
+const comparableStation = (a) => a.station && Math.abs(a.station.elev_ft - a.elev_ft) <= 1500;
+const liveStation = (a) => comparableStation(a) && a.station.km <= 25;
+
+// Hourly SNOTEL depth has sensor spikes; drop readings that need snow lighter than about 4% water.
+function cleanDepths(depth, water) {
+  const kept = [];
+  for (const [t, d] of depth) {
+    const w = water.get(t);
+    const prev = kept[kept.length - 1];
+    if (d < 0 || (w != null && d > 25 * w + 4)) continue;
+    if (prev) {
+      const dw = w != null && prev.w != null ? Math.max(0, w - prev.w) : null;
+      if (d - prev.d > (dw != null ? 30 * dw + 3 : 6)) continue;
+    }
+    kept.push({ t, d, w });
+  }
+  return kept;
+}
+
+async function loadLive(a) {
+  const key = a.station.triplet;
+  const have = state.live[key];
+  if (have && (have.pending || Date.now() - have.fetched < LIVE_TTL)) return;
+  state.live[key] = { pending: true };
+  // AWDB hourly times are station local standard time; every station here is Pacific.
+  const pst = (ms) => new Date(ms - 8 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
+  const q = new URLSearchParams({ stationTriplets: key, elements: "SNWD,WTEQ", duration: "HOURLY",
+    beginDate: pst(Date.now() - 3 * 86400e3), endDate: pst(Date.now() + 3600e3) });
+  try {
+    const r = await fetch(`${AWDB}?${q}`);
+    if (!r.ok) throw new Error(r.status);
+    const series = {};
+    for (const e of (await r.json())[0]?.data || []) {
+      series[e.stationElement.elementCode] = (e.values || []).filter((v) => v.value != null)
+        .map((v) => [v.date.replace(" ", "T") + ":00-08:00", v.value]);
+    }
+    const kept = cleanDepths(series.SNWD || [], new Map(series.WTEQ || []));
+    const recent = kept.slice(-3).map((k) => k.d).sort((p, q) => p - q);
+    const depth = recent.length ? recent[Math.floor(recent.length / 2)] : null;
+    const before = kept.filter((k) => Date.parse(k.t) <= Date.now() - 48 * 3600e3).pop();
+    state.live[key] = { fetched: Date.now(), points: kept.map((k) => [k.t, k.d]), depth,
+      gain48: depth != null && before ? Math.max(0, depth - before.d) : null, at: kept.length ? kept[kept.length - 1].t : null };
+  } catch {
+    state.live[key] = { fetched: Date.now(), error: true };
+  }
+  if (state.selected && byId(state.selected)?.station?.triplet === key) renderDetail();
+}
+
 function card(a, v, title, mode) {
   if (!v) return `<div ${cardAttrs(mode)}><div class="label">${title}</div><div class="line st-Unknown">No projection</div></div>`;
   const facts = mode === "ahead"
@@ -721,13 +771,20 @@ function card(a, v, title, mode) {
        `${signed(v.fresh_in)} forecast snow${v.nws_snow_in != null ? ` (NWS ${signed(v.nws_snow_in)})` : ""}`,
        v.rain_in >= 0.1 ? `${v.rain_in.toFixed(1)} in rain` : null]
     : [`${inches(v.depth_in)} deep`, `${signed(v.fresh_in)} last 48h${v.new_7d_in != null ? ` · ${signed(v.new_7d_in)} past week` : ""}`];
+  const live = mode === "now" && liveStation(a) ? state.live[a.station.triplet] : null;
+  const liveAt = live?.depth != null && fmtTime(live.at, { weekday: "short", hour: "numeric" });
+  if (liveAt) {
+    facts[0] = `${inches(live.depth)} deep at ${esc(a.station.name)} (${esc(liveAt)})`;
+    if (live.gain48 > v.fresh_in) facts[1] = `${signed(live.gain48)} last 48h${
+      v.new_7d_in != null ? ` · ${signed(Math.max(v.new_7d_in, live.gain48))} past week` : ""}`;
+  }
   const summitTemps = (a.summit_windows || []).some(Boolean);
   facts.push(`Snow level ${level(v.snow_level, a.elev_ft)}`, summitTemps ? null : temps(v.temp));
   const depthFrom = { official: "resort report", model: "NOAA NOHRSC", station: `SNOTEL ${a.station?.name || ""}` };
   const sources = mode === "ahead"
     ? ["depth: Now depth plus the NOAA NBM forecast", "forecast snow: NOAA NBM, NWS cross-check", "snow level: NOAA NBM",
        !summitTemps && "temperature: NWS"]
-    : [v.depth_source && v.depth_source !== "none" && `depth: ${depthFrom[v.depth_source]}`,
+    : [liveAt ? `depth: SNOTEL ${a.station.name}, live` : v.depth_source && v.depth_source !== "none" && `depth: ${depthFrom[v.depth_source]}`,
        ...(v.new_week_source && v.new_week_source !== v.new_snow_source
          ? [v.new_snow_source && `new snow (48h): ${v.new_snow_source}`, `new snow (week): ${v.new_week_source}`]
          : [v.new_snow_source && `new snow: ${v.new_snow_source}`]),
@@ -737,7 +794,8 @@ function card(a, v, title, mode) {
   return `<div ${cardAttrs(mode)}><div class="label">${title}</div>
     <div class="line">${status(v.status)}</div><div class="line">${condition(v)}</div>
     <div class="facts">${facts.filter(Boolean).join("<br>")}</div>
-    <div class="sources">Sources: ${esc(sources.filter(Boolean).join("; "))}</div>${report}</div>`;
+    <div class="sources">Sources: ${esc(sources.filter(Boolean).join("; "))}${
+      liveAt ? ` · rating from the ${esc(fmtTime(state.data.generated, { weekday: "short", hour: "numeric" }))} build` : ""}</div>${report}</div>`;
 }
 
 function depthChart(a) {
@@ -745,8 +803,10 @@ function depthChart(a) {
   const CAP = 300;
   const modeled = Object.entries(d.area_depth?.[a.id] || {}).filter(([, v]) => v != null)
     .sort(([p], [q]) => p.localeCompare(q)).map(([day, v]) => [day, Math.min(v, CAP)]);
-  const comparable = a.station && Math.abs(a.station.elev_ft - a.elev_ft) <= 1500;
-  const measured = (comparable && d.station_depth[a.station.triplet]) || [];
+  const daily = (comparableStation(a) && d.station_depth[a.station.triplet]) || [];
+  const hourly = (comparableStation(a) && state.live[a.station.triplet]?.points) || [];
+  const lastDaily = daily.length ? Date.parse(daily[daily.length - 1][0]) : 0;
+  const measured = [...daily, ...hourly.filter(([t]) => Date.parse(t) > lastDaily)];
   if (!modeled.length && !measured.length) return "";
   const fromNow = a.now?.depth_in != null && a.ahead?.depth_in != null;
   const start = fromNow
@@ -801,6 +861,7 @@ function depthChart(a) {
 
 function renderDetail() {
   const a = byId(state.selected), z = zoneOf(a), d = state.data;
+  if (comparableStation(a)) loadLive(a);
   const avy = a.avalanche && z.avalanche.some((v) => v.zone === a.avalanche.zone) ? a.avalanche : null;
   const roads = z.roads.checkpoints.map((c) => `<div class="road">${esc(c.name)} <span class="small">${esc(c.route)}${c.source ? ` · ${esc(c.source)}` : ""}</span><br>${
     c.chain_level ? `<span class="warn w-${esc(c.chain_level)}">${WARNING}${esc(c.chains)}</span>` : `<span class="small">${esc(c.chains || "No restrictions")}</span>`}${c.surface ? `<span class="small"> · ${esc(c.surface)}</span>` : ""}</div>`);
