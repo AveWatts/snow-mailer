@@ -306,6 +306,17 @@ zones:
     lon: -122.1412
     elev_ft: 4221
     nws_grid: PQR/120,49
+  - id: cone-peak
+    name: Cone Peak
+    kind: backcountry
+    lat: 44.41055
+    lon: -122.1315
+    elev_ft: 5636
+    nws_grid: PQR/120,49
+    access_from: tombstone
+    trips:
+      tay_regions: [22]
+      terms: ["Cone Peak"]
   - id: jefferson-summit
     name: Mt Jefferson summit
     climb: [{route: South Ridge, aspects: [S, SW]}]
