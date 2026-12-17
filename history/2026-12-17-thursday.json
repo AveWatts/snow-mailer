@@ -1,0 +1,2121 @@
+{
+ "generated": "2026-12-17T18:43:45.054275+00:00",
+ "weekend_start": "2026-12-19",
+ "nbm_run": "2026-12-17T00:00:00+00:00",
+ "errors": [],
+ "areas": {
+  "timberline": {
+   "depth_in": 34.0,
+   "depth_source": "official",
+   "status": "Open",
+   "status_conf": 95,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 64,
+   "weekend_status": "Open",
+   "weekend_status_conf": 81,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 27,
+   "projected_depth_in": 50.1
+  },
+  "summit-pass": {
+   "depth_in": 21.7,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 95,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 38,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 81,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 22,
+   "projected_depth_in": 24.2
+  },
+  "meadows": {
+   "depth_in": 26,
+   "depth_source": "official",
+   "status": "Open",
+   "status_conf": 95,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 74,
+   "weekend_status": "Open",
+   "weekend_status_conf": 81,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 27,
+   "projected_depth_in": 33.1
+  },
+  "skibowl": {
+   "depth_in": 20.1,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 95,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 33,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 81,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 21,
+   "projected_depth_in": 19.1
+  },
+  "cooper-spur": {
+   "depth_in": 5.0,
+   "depth_source": "official",
+   "status": "Closed",
+   "status_conf": 48,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 64,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 41,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 69,
+   "projected_depth_in": 3.3
+  },
+  "meadows-nordic": {
+   "depth_in": 21.7,
+   "depth_source": "model",
+   "status": "Unknown",
+   "status_conf": 20,
+   "score": 4,
+   "condition": "Packed powder",
+   "condition_conf": 40,
+   "weekend_status": "Unknown",
+   "weekend_status_conf": 20,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 20,
+   "projected_depth_in": 23.0
+  },
+  "teacup": {
+   "depth_in": 19.3,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 35,
+   "score": 4,
+   "condition": "Packed powder",
+   "condition_conf": 35,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 19,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 19,
+   "projected_depth_in": 19.9
+  },
+  "trillium": {
+   "depth_in": 17.7,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 41,
+   "score": 5,
+   "condition": "Fresh powder",
+   "condition_conf": 41,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 24,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 24,
+   "projected_depth_in": 17.8
+  },
+  "white-river": {
+   "depth_in": 21.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 40,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 40,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 24,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 24,
+   "projected_depth_in": 22.4
+  },
+  "glacier-view": {
+   "depth_in": 17.3,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 32,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 32,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 21,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 21,
+   "projected_depth_in": 16.3
+  },
+  "barlow-pass": {
+   "depth_in": 19.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 36,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 36,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 19,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 19,
+   "projected_depth_in": 20.3
+  },
+  "bennett-pass": {
+   "depth_in": 19.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 40,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 40,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 21,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 21,
+   "projected_depth_in": 21.7
+  },
+  "tilly-jane": {
+   "depth_in": 34.6,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 26,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 26,
+   "weekend_status": "Open",
+   "weekend_status_conf": 15,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 15,
+   "projected_depth_in": 42.5
+  },
+  "hood-summit": {
+   "depth_in": 75.6,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 39,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 39,
+   "projected_depth_in": 111.2,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 56 mph",
+      "Gusts 57 mph",
+      "Summit in cloud"
+     ],
+     "confidence": 90,
+     "wind_mph": 56,
+     "gust_mph": 57,
+     "temp_lo_f": 23,
+     "in_cloud": true,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Wind 70 mph",
+      "Gusts 84 mph",
+      "Precip 98%",
+      "Precip 0.82 in",
+      "Fresh snow 16 in"
+     ],
+     "confidence": 81,
+     "wind_mph": 70,
+     "gust_mph": 84,
+     "temp_lo_f": 20,
+     "in_cloud": false,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Wind 75 mph",
+      "Gusts 82 mph",
+      "Precip 100%",
+      "Precip 1.18 in",
+      "Summit in cloud",
+      "Fresh snow 43 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 75,
+     "gust_mph": 82,
+     "temp_lo_f": 13,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 7%",
+      "Wind 29 mph",
+      "Gusts 37 mph",
+      "Precip 98%",
+      "Precip 0.69 in",
+      "Summit in cloud",
+      "Fresh snow 55 in"
+     ],
+     "confidence": 66,
+     "wind_mph": 29,
+     "gust_mph": 37,
+     "temp_lo_f": 5,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 9%",
+      "Wind 37 mph",
+      "Gusts 51 mph",
+      "Precip 90%",
+      "Precip 0.32 in",
+      "Wind chill -37\u00b0F",
+      "Fresh snow 32 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 37,
+     "gust_mph": 51,
+     "temp_lo_f": -7,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "hoodoo": {
+   "depth_in": 15.4,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 38,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 54,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 32,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 54,
+   "projected_depth_in": 13.1
+  },
+  "ray-benson": {
+   "depth_in": 16.1,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 55,
+   "score": 4,
+   "condition": "Packed powder",
+   "condition_conf": 55,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 27,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 27,
+   "projected_depth_in": 13.9
+  },
+  "big-springs": {
+   "depth_in": 8.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 47,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 47,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 47,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 47,
+   "projected_depth_in": 5.0
+  },
+  "maxwell-butte": {
+   "depth_in": 8.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 47,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 47,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 47,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 47,
+   "projected_depth_in": 5.0
+  },
+  "lava-lake": {
+   "depth_in": 5.9,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 42,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 42,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 64,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 64,
+   "projected_depth_in": 1.8
+  },
+  "santiam-snopark": {
+   "depth_in": 16.9,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 57,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 57,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 27,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 27,
+   "projected_depth_in": 15.8
+  },
+  "potato-hill": {
+   "depth_in": 12.2,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 54,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 54,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 51,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 51,
+   "projected_depth_in": 9.4
+  },
+  "echo-basin": {
+   "depth_in": 11.0,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 44,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 44,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 55,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 55,
+   "projected_depth_in": 8.3
+  },
+  "tombstone": {
+   "depth_in": 11.0,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 44,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 44,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 56,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 56,
+   "projected_depth_in": 8.1
+  },
+  "cone-peak": {
+   "depth_in": 17.3,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 30,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 30,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 20,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 20,
+   "projected_depth_in": 15.8
+  },
+  "jefferson-summit": {
+   "depth_in": 57.9,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 35,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 35,
+   "projected_depth_in": 80.0,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 51 mph",
+      "Gusts 55 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 51,
+     "gust_mph": 55,
+     "temp_lo_f": 24,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 66 mph",
+      "Gusts 80 mph",
+      "Precip 98%",
+      "Precip 0.8 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 66,
+     "gust_mph": 80,
+     "temp_lo_f": 23,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 6%",
+      "Wind 91 mph",
+      "Gusts 102 mph",
+      "Precip 100%",
+      "Precip 1.14 in",
+      "Summit in cloud",
+      "Fresh snow 18 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 91,
+     "gust_mph": 102,
+     "temp_lo_f": 18,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 9%",
+      "Wind 43 mph",
+      "Gusts 53 mph",
+      "Precip 97%",
+      "Precip 0.65 in",
+      "Summit in cloud",
+      "Fresh snow 33 in"
+     ],
+     "confidence": 66,
+     "wind_mph": 43,
+     "gust_mph": 53,
+     "temp_lo_f": 8,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 9%",
+      "Wind 35 mph",
+      "Gusts 46 mph",
+      "Precip 93%",
+      "Precip 0.28 in",
+      "Wind chill -30\u00b0F",
+      "Summit in cloud",
+      "Fresh snow 26 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 35,
+     "gust_mph": 46,
+     "temp_lo_f": -3,
+     "in_cloud": true,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "three-fingered-jack-summit": {
+   "depth_in": 32.3,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 30,
+   "weekend_score": 3,
+   "weekend_condition": "Melt-freeze crust",
+   "weekend_condition_conf": 30,
+   "projected_depth_in": 42.6,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 34 mph",
+      "Gusts 39 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 34,
+     "gust_mph": 39,
+     "temp_lo_f": 28,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 55 mph",
+      "Gusts 71 mph",
+      "Precip 98%",
+      "Precip 0.81 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 55,
+     "gust_mph": 71,
+     "temp_lo_f": 29,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 7%",
+      "Wind 64 mph",
+      "Gusts 78 mph",
+      "Precip 100%",
+      "Precip 1.04 in",
+      "Summit in cloud"
+     ],
+     "confidence": 73,
+     "wind_mph": 64,
+     "gust_mph": 78,
+     "temp_lo_f": 24,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Gusts 33 mph",
+      "Precip 97%",
+      "Precip 0.57 in",
+      "Summit in cloud"
+     ],
+     "confidence": 56,
+     "wind_mph": 17,
+     "gust_mph": 33,
+     "temp_lo_f": 11,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 9%",
+      "Wind 29 mph",
+      "Gusts 46 mph",
+      "Precip 95%",
+      "Precip 0.24 in",
+      "Fresh snow 16 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 29,
+     "gust_mph": 46,
+     "temp_lo_f": 9,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "washington-summit": {
+   "depth_in": 34.3,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 18,
+   "weekend_score": 3,
+   "weekend_condition": "Melt-freeze crust",
+   "weekend_condition_conf": 18,
+   "projected_depth_in": 43.8,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 26 mph",
+      "Gusts 31 mph"
+     ],
+     "confidence": 76,
+     "wind_mph": 26,
+     "gust_mph": 31,
+     "temp_lo_f": 29,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 53 mph",
+      "Gusts 71 mph",
+      "Precip 98%",
+      "Precip 0.65 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 53,
+     "gust_mph": 71,
+     "temp_lo_f": 30,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 6%",
+      "Wind 60 mph",
+      "Gusts 73 mph",
+      "Precip 100%",
+      "Precip 1.0 in",
+      "Summit in cloud"
+     ],
+     "confidence": 73,
+     "wind_mph": 60,
+     "gust_mph": 73,
+     "temp_lo_f": 29,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Wind 21 mph",
+      "Gusts 31 mph",
+      "Precip 97%",
+      "Precip 0.53 in",
+      "Summit in cloud"
+     ],
+     "confidence": 56,
+     "wind_mph": 21,
+     "gust_mph": 31,
+     "temp_lo_f": 11,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 9%",
+      "Wind 26 mph",
+      "Gusts 37 mph",
+      "Precip 96%",
+      "Precip 0.23 in",
+      "Fresh snow 16 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 26,
+     "gust_mph": 37,
+     "temp_lo_f": 8,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "bachelor": {
+   "depth_in": 26,
+   "depth_source": "official",
+   "status": "Open",
+   "status_conf": 95,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 32,
+   "weekend_status": "Open",
+   "weekend_status_conf": 81,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 21,
+   "projected_depth_in": 30.0
+  },
+  "bachelor-nordic": {
+   "depth_in": 29.5,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 85,
+   "score": 4,
+   "condition": "Packed powder",
+   "condition_conf": 20,
+   "weekend_status": "Open",
+   "weekend_status_conf": 72,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 16,
+   "projected_depth_in": 33.4
+  },
+  "swampy": {
+   "depth_in": 13.4,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 33,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 33,
+   "weekend_status": "Open",
+   "weekend_status_conf": 18,
+   "weekend_score": 3,
+   "weekend_condition": "Rain crust",
+   "weekend_condition_conf": 18,
+   "projected_depth_in": 15.0
+  },
+  "meissner": {
+   "depth_in": 11.0,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 85,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 34,
+   "weekend_status": "Open",
+   "weekend_status_conf": 72,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 17,
+   "projected_depth_in": 12.4
+  },
+  "elk-lake": {
+   "depth_in": 15.7,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 85,
+   "score": 4,
+   "condition": "Packed powder",
+   "condition_conf": 41,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 72,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 25,
+   "projected_depth_in": 16.6
+  },
+  "dutchman": {
+   "depth_in": 28.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 20,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 20,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 16,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 16,
+   "projected_depth_in": 32.6
+  },
+  "three-creek-upper": {
+   "depth_in": 4.7,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 72,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 72,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 67,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 67,
+   "projected_depth_in": 5.2
+  },
+  "three-creek-lower": {
+   "depth_in": 4.3,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 70,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 70,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 66,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 66,
+   "projected_depth_in": 4.8
+  },
+  "tam-mcarthur": {
+   "depth_in": 20.1,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 26,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 26,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 19,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 19,
+   "projected_depth_in": 22.6
+  },
+  "north-sister-summit": {
+   "depth_in": 51.2,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 36,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 36,
+   "projected_depth_in": 64.0,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 47 mph",
+      "Gusts 54 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 47,
+     "gust_mph": 54,
+     "temp_lo_f": 26,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 68 mph",
+      "Gusts 92 mph",
+      "Precip 95%",
+      "Precip 0.66 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 68,
+     "gust_mph": 92,
+     "temp_lo_f": 26,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 85 mph",
+      "Gusts 110 mph",
+      "Precip 99%",
+      "Precip 0.8 in",
+      "Summit in cloud",
+      "Fresh snow 12 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 85,
+     "gust_mph": 110,
+     "temp_lo_f": 22,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Wind 55 mph",
+      "Gusts 80 mph",
+      "Precip 97%",
+      "Precip 0.48 in",
+      "Summit in cloud",
+      "Fresh snow 17 in"
+     ],
+     "confidence": 66,
+     "wind_mph": 55,
+     "gust_mph": 80,
+     "temp_lo_f": 9,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 8%",
+      "Wind 31 mph",
+      "Gusts 49 mph",
+      "Precip 94%",
+      "Precip 0.21 in",
+      "Wind chill -26\u00b0F",
+      "Fresh snow 18 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 31,
+     "gust_mph": 49,
+     "temp_lo_f": 0,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "middle-sister-summit": {
+   "depth_in": 45.3,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 38,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 38,
+   "projected_depth_in": 64.1,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 47 mph",
+      "Gusts 51 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 47,
+     "gust_mph": 51,
+     "temp_lo_f": 26,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 68 mph",
+      "Gusts 83 mph",
+      "Precip 97%",
+      "Precip 0.69 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 68,
+     "gust_mph": 83,
+     "temp_lo_f": 26,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 85 mph",
+      "Gusts 101 mph",
+      "Precip 99%",
+      "Precip 0.83 in",
+      "Summit in cloud",
+      "Fresh snow 22 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 85,
+     "gust_mph": 101,
+     "temp_lo_f": 22,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Wind 55 mph",
+      "Gusts 70 mph",
+      "Precip 97%",
+      "Precip 0.53 in",
+      "Summit in cloud",
+      "Fresh snow 26 in"
+     ],
+     "confidence": 66,
+     "wind_mph": 55,
+     "gust_mph": 70,
+     "temp_lo_f": 9,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 8%",
+      "Wind 31 mph",
+      "Gusts 44 mph",
+      "Precip 95%",
+      "Precip 0.26 in",
+      "Wind chill -25\u00b0F",
+      "Fresh snow 20 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 31,
+     "gust_mph": 44,
+     "temp_lo_f": 0,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "south-sister-summit": {
+   "depth_in": 35.0,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 38,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 38,
+   "projected_depth_in": 53.9,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 46 mph",
+      "Gusts 49 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 46,
+     "gust_mph": 49,
+     "temp_lo_f": 25,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 65 mph",
+      "Gusts 75 mph",
+      "Precip 96%",
+      "Precip 0.61 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 65,
+     "gust_mph": 75,
+     "temp_lo_f": 25,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 82 mph",
+      "Gusts 90 mph",
+      "Precip 99%",
+      "Precip 0.81 in",
+      "Summit in cloud",
+      "Fresh snow 22 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 82,
+     "gust_mph": 90,
+     "temp_lo_f": 23,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Wind 65 mph",
+      "Gusts 77 mph",
+      "Precip 97%",
+      "Precip 0.51 in",
+      "Summit in cloud",
+      "Fresh snow 27 in"
+     ],
+     "confidence": 66,
+     "wind_mph": 65,
+     "gust_mph": 77,
+     "temp_lo_f": 12,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 8%",
+      "Wind 31 mph",
+      "Gusts 45 mph",
+      "Precip 95%",
+      "Precip 0.27 in",
+      "Wind chill -28\u00b0F",
+      "Fresh snow 19 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 31,
+     "gust_mph": 45,
+     "temp_lo_f": -2,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "broken-top-summit": {
+   "depth_in": 36.2,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 32,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 32,
+   "projected_depth_in": 44.8,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 38 mph",
+      "Gusts 43 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 38,
+     "gust_mph": 43,
+     "temp_lo_f": 26,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 59 mph",
+      "Gusts 82 mph",
+      "Precip 93%",
+      "Precip 0.46 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 59,
+     "gust_mph": 82,
+     "temp_lo_f": 28,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 76 mph",
+      "Gusts 95 mph",
+      "Precip 98%",
+      "Precip 0.71 in",
+      "Summit in cloud"
+     ],
+     "confidence": 73,
+     "wind_mph": 76,
+     "gust_mph": 95,
+     "temp_lo_f": 26,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Wind 54 mph",
+      "Gusts 71 mph",
+      "Precip 96%",
+      "Precip 0.43 in",
+      "Summit in cloud"
+     ],
+     "confidence": 66,
+     "wind_mph": 54,
+     "gust_mph": 71,
+     "temp_lo_f": 14,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 7%",
+      "Wind 29 mph",
+      "Gusts 41 mph",
+      "Precip 91%",
+      "Precip 0.19 in",
+      "Fresh snow 14 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 29,
+     "gust_mph": 41,
+     "temp_lo_f": 3,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "tumalo-mountain-summit": {
+   "depth_in": 27.2,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 30,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 21,
+   "weekend_score": 3,
+   "weekend_condition": "Melt-freeze crust",
+   "weekend_condition_conf": 21,
+   "projected_depth_in": 34.5
+  },
+  "bachelor-summit": {
+   "depth_in": 28.0,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 30,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 36,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 36,
+   "projected_depth_in": 36.8,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 37 mph",
+      "Gusts 42 mph"
+     ],
+     "confidence": 90,
+     "wind_mph": 37,
+     "gust_mph": 42,
+     "temp_lo_f": 27,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 59 mph",
+      "Gusts 74 mph",
+      "Precip 91%",
+      "Precip 0.31 in",
+      "Summit in cloud"
+     ],
+     "confidence": 81,
+     "wind_mph": 59,
+     "gust_mph": 74,
+     "temp_lo_f": 28,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 75 mph",
+      "Gusts 83 mph",
+      "Precip 95%",
+      "Precip 0.43 in",
+      "Summit in cloud"
+     ],
+     "confidence": 73,
+     "wind_mph": 75,
+     "gust_mph": 83,
+     "temp_lo_f": 27,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 10%",
+      "Wind 52 mph",
+      "Gusts 61 mph",
+      "Precip 95%",
+      "Precip 0.41 in",
+      "Summit in cloud"
+     ],
+     "confidence": 66,
+     "wind_mph": 52,
+     "gust_mph": 61,
+     "temp_lo_f": 14,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 7%",
+      "Wind 28 mph",
+      "Gusts 40 mph",
+      "Precip 87%",
+      "Precip 0.16 in",
+      "Fresh snow 13 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 28,
+     "gust_mph": 40,
+     "temp_lo_f": 4,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "cinder-cone": {
+   "depth_in": 29.5,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 18,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 18,
+   "weekend_status": "Open",
+   "weekend_status_conf": 15,
+   "weekend_score": 3,
+   "weekend_condition": "Rain crust",
+   "weekend_condition_conf": 15,
+   "projected_depth_in": 35.1
+  },
+  "ball-butte": {
+   "depth_in": 35.0,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 19,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 19,
+   "projected_depth_in": 43.1
+  },
+  "ten-mile": {
+   "depth_in": 2.0,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 64,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 64,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 52,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 52,
+   "projected_depth_in": 4.5
+  },
+  "paulina-lake": {
+   "depth_in": 3.5,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 64,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 64,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 64,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 64,
+   "projected_depth_in": 6.6
+  },
+  "paulina-peak-summit": {
+   "depth_in": 4.7,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 69,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 69,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 62,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 62,
+   "projected_depth_in": 8.2
+  },
+  "willamette-pass": {
+   "depth_in": 0.0,
+   "depth_source": "official",
+   "status": "Open",
+   "status_conf": 95,
+   "score": 2,
+   "condition": "Thin",
+   "condition_conf": 95,
+   "weekend_status": "Open",
+   "weekend_status_conf": 81,
+   "weekend_score": 2,
+   "weekend_condition": "Thin",
+   "weekend_condition_conf": 81,
+   "projected_depth_in": 2.8
+  },
+  "gold-lake": {
+   "depth_in": 13.8,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 55,
+   "score": 2,
+   "condition": "Icy, uncovered hazards",
+   "condition_conf": 55,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 28,
+   "weekend_score": 2,
+   "weekend_condition": "Rain-glazed ice",
+   "weekend_condition_conf": 28,
+   "projected_depth_in": 16.8
+  },
+  "waldo": {
+   "depth_in": 11.4,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 54,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 54,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 26,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 26,
+   "projected_depth_in": 14.2
+  },
+  "salt-creek": {
+   "depth_in": 11.4,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 57,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 57,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 26,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 26,
+   "projected_depth_in": 14.0
+  },
+  "maiden-peak-summit": {
+   "depth_in": 20.1,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 30,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 30,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 19,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 19,
+   "projected_depth_in": 27.0
+  },
+  "diamond-peak-summit": {
+   "depth_in": 34.6,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 37,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 37,
+   "projected_depth_in": 44.9,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 29 mph",
+      "Gusts 32 mph"
+     ],
+     "confidence": 76,
+     "wind_mph": 29,
+     "gust_mph": 32,
+     "temp_lo_f": 29,
+     "in_cloud": false,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 49 mph",
+      "Gusts 59 mph",
+      "Precip 97%",
+      "Precip 0.32 in",
+      "Summit in cloud",
+      "No refreeze"
+     ],
+     "confidence": 81,
+     "wind_mph": 49,
+     "gust_mph": 59,
+     "temp_lo_f": 30,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Wind 62 mph",
+      "Gusts 77 mph",
+      "Precip 96%",
+      "Precip 0.38 in",
+      "Summit in cloud"
+     ],
+     "confidence": 73,
+     "wind_mph": 62,
+     "gust_mph": 77,
+     "temp_lo_f": 29,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 12%",
+      "Wind 67 mph",
+      "Gusts 81 mph",
+      "Precip 97%",
+      "Precip 0.56 in",
+      "Summit in cloud"
+     ],
+     "confidence": 66,
+     "wind_mph": 67,
+     "gust_mph": 81,
+     "temp_lo_f": 14,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Thunder 9%",
+      "Wind 21 mph",
+      "Gusts 33 mph",
+      "Precip 98%",
+      "Precip 0.31 in",
+      "Fresh snow 17 in"
+     ],
+     "confidence": 50,
+     "wind_mph": 21,
+     "gust_mph": 33,
+     "temp_lo_f": 4,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "three-lakes": {
+   "depth_in": 11.0,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 32,
+   "score": 2,
+   "condition": "Icy, uncovered hazards",
+   "condition_conf": 32,
+   "weekend_status": "Open",
+   "weekend_status_conf": 19,
+   "weekend_score": 3,
+   "weekend_condition": "Rain crust",
+   "weekend_condition_conf": 19,
+   "projected_depth_in": 15.3
+  },
+  "hemlock-butte": {
+   "depth_in": 12.2,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 27,
+   "score": 2,
+   "condition": "Icy, uncovered hazards",
+   "condition_conf": 27,
+   "weekend_status": "Open",
+   "weekend_status_conf": 17,
+   "weekend_score": 3,
+   "weekend_condition": "Melt-freeze crust",
+   "weekend_condition_conf": 17,
+   "projected_depth_in": 17.6
+  },
+  "crater-rim": {
+   "depth_in": 18.5,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 37,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 37,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 20,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 20,
+   "projected_depth_in": 24.0
+  },
+  "marys-peak": {
+   "depth_in": 0.0,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 69,
+   "score": 1,
+   "condition": "No snow",
+   "condition_conf": 69,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 67,
+   "weekend_score": 1,
+   "weekend_condition": "No snow",
+   "weekend_condition_conf": 67,
+   "projected_depth_in": 0.0
+  },
+  "pineside": {
+   "depth_in": 4.3,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 56,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 56,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 66,
+   "weekend_score": 1,
+   "weekend_condition": "No snow",
+   "weekend_condition_conf": 66,
+   "projected_depth_in": 0.0
+  },
+  "snowking": {
+   "depth_in": 8.7,
+   "depth_source": "model",
+   "status": "Sketchy",
+   "status_conf": 18,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 18,
+   "weekend_status": "Sketchy",
+   "weekend_status_conf": 12,
+   "weekend_score": 2,
+   "weekend_condition": "Icy, uncovered hazards",
+   "weekend_condition_conf": 12,
+   "projected_depth_in": 7.0
+  },
+  "smith-butte": {
+   "depth_in": 17.7,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 26,
+   "score": 5,
+   "condition": "Fresh powder",
+   "condition_conf": 26,
+   "weekend_status": "Open",
+   "weekend_status_conf": 14,
+   "weekend_score": 3,
+   "weekend_condition": "Rain crust",
+   "weekend_condition_conf": 14,
+   "projected_depth_in": 18.9
+  },
+  "adams-summit": {
+   "depth_in": 300,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 35,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 35,
+   "projected_depth_in": 335.2,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 60 mph",
+      "Gusts 68 mph",
+      "Precip 51%",
+      "Summit in cloud"
+     ],
+     "confidence": 90,
+     "wind_mph": 60,
+     "gust_mph": 68,
+     "temp_lo_f": 22,
+     "in_cloud": true,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Wind 78 mph",
+      "Gusts 90 mph",
+      "Precip 98%",
+      "Precip 0.57 in",
+      "Fresh snow 19 in"
+     ],
+     "confidence": 81,
+     "wind_mph": 78,
+     "gust_mph": 90,
+     "temp_lo_f": 13,
+     "in_cloud": false,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Wind 73 mph",
+      "Gusts 79 mph",
+      "Precip 99%",
+      "Precip 0.72 in",
+      "Wind chill -24\u00b0F",
+      "Summit in cloud",
+      "Fresh snow 44 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 73,
+     "gust_mph": 79,
+     "temp_lo_f": 8,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 6%",
+      "Precip 94%",
+      "Precip 0.67 in",
+      "Summit in cloud",
+      "Fresh snow 52 in"
+     ],
+     "confidence": 66,
+     "wind_mph": 15,
+     "gust_mph": 21,
+     "temp_lo_f": -2,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 8%",
+      "Wind 40 mph",
+      "Gusts 46 mph",
+      "Precip 73%",
+      "Precip 0.24 in",
+      "Wind chill -45\u00b0F",
+      "Fresh snow 29 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 40,
+     "gust_mph": 46,
+     "temp_lo_f": -12,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "marble-mountain": {
+   "depth_in": 11.0,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 46,
+   "score": 1,
+   "condition": "Too thin",
+   "condition_conf": 46,
+   "weekend_status": "Closed",
+   "weekend_status_conf": 48,
+   "weekend_score": 1,
+   "weekend_condition": "Too thin",
+   "weekend_condition_conf": 48,
+   "projected_depth_in": 9.9
+  },
+  "helens-summit": {
+   "depth_in": 89.0,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 30,
+   "score": 5,
+   "condition": "Fresh powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 32,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 32,
+   "projected_depth_in": 112.9,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 35 mph",
+      "Gusts 43 mph",
+      "Precip 64%",
+      "Precip 0.09 in",
+      "Summit in cloud"
+     ],
+     "confidence": 90,
+     "wind_mph": 35,
+     "gust_mph": 43,
+     "temp_lo_f": 24,
+     "in_cloud": true,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 7%",
+      "Wind 32 mph",
+      "Gusts 40 mph",
+      "Precip 97%",
+      "Precip 0.51 in",
+      "Summit in cloud",
+      "Fresh snow 17 in"
+     ],
+     "confidence": 81,
+     "wind_mph": 32,
+     "gust_mph": 40,
+     "temp_lo_f": 17,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Wind 29 mph",
+      "Gusts 34 mph",
+      "Precip 100%",
+      "Precip 0.72 in",
+      "Summit in cloud",
+      "Fresh snow 30 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 29,
+     "gust_mph": 34,
+     "temp_lo_f": 10,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 9%",
+      "Precip 98%",
+      "Precip 0.86 in",
+      "Fresh snow 30 in"
+     ],
+     "confidence": 56,
+     "wind_mph": 20,
+     "gust_mph": 30,
+     "temp_lo_f": 8,
+     "in_cloud": false,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 11%",
+      "Wind 32 mph",
+      "Gusts 37 mph",
+      "Precip 89%",
+      "Precip 0.29 in",
+      "Summit in cloud",
+      "Fresh snow 24 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 32,
+     "gust_mph": 37,
+     "temp_lo_f": 4,
+     "in_cloud": true,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "paradise": {
+   "depth_in": 67.3,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 86,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 42,
+   "weekend_status": "Open",
+   "weekend_status_conf": 24,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 24,
+   "projected_depth_in": 96.3
+  },
+  "muir-snowfield": {
+   "depth_in": 294.5,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 86,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 31,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 31,
+   "projected_depth_in": 335.9
+  },
+  "rainier-summit": {
+   "depth_in": 300,
+   "depth_source": "model",
+   "status": "Closed",
+   "status_conf": 86,
+   "score": 4,
+   "condition": "Settled powder",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 29,
+   "weekend_score": 5,
+   "weekend_condition": "Fresh powder",
+   "weekend_condition_conf": 29,
+   "projected_depth_in": 347.0,
+   "summit_windows": [
+    {
+     "good": false,
+     "outside": [
+      "Wind 59 mph",
+      "Gusts 64 mph",
+      "Precip 90%",
+      "Precip 0.11 in",
+      "Summit in cloud"
+     ],
+     "confidence": 90,
+     "wind_mph": 59,
+     "gust_mph": 64,
+     "temp_lo_f": 15,
+     "in_cloud": true,
+     "date": "2026-12-17"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 6%",
+      "Wind 83 mph",
+      "Gusts 96 mph",
+      "Precip 96%",
+      "Precip 0.54 in",
+      "Wind chill -31\u00b0F",
+      "Summit in cloud",
+      "Fresh snow 46 in"
+     ],
+     "confidence": 81,
+     "wind_mph": 83,
+     "gust_mph": 96,
+     "temp_lo_f": 4,
+     "in_cloud": true,
+     "date": "2026-12-18"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Wind 81 mph",
+      "Gusts 81 mph",
+      "Precip 100%",
+      "Precip 0.51 in",
+      "Wind chill -38\u00b0F",
+      "Summit in cloud",
+      "Fresh snow 72 in"
+     ],
+     "confidence": 73,
+     "wind_mph": 81,
+     "gust_mph": 81,
+     "temp_lo_f": -1,
+     "in_cloud": true,
+     "date": "2026-12-19"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 7%",
+      "Wind 28 mph",
+      "Precip 95%",
+      "Precip 0.69 in",
+      "Wind chill -33\u00b0F",
+      "Summit in cloud",
+      "Fresh snow 54 in"
+     ],
+     "confidence": 56,
+     "wind_mph": 28,
+     "gust_mph": 28,
+     "temp_lo_f": -9,
+     "in_cloud": true,
+     "date": "2026-12-20"
+    },
+    {
+     "good": false,
+     "outside": [
+      "Considerable avalanche danger",
+      "Thunder 8%",
+      "Wind 37 mph",
+      "Gusts 51 mph",
+      "Precip 78%",
+      "Precip 0.25 in",
+      "Wind chill -60\u00b0F",
+      "Fresh snow 28 in"
+     ],
+     "confidence": 59,
+     "wind_mph": 37,
+     "gust_mph": 51,
+     "temp_lo_f": -23,
+     "in_cloud": false,
+     "date": "2026-12-21"
+    }
+   ]
+  },
+  "methow-trails": {
+   "depth_in": 7.1,
+   "depth_source": "model",
+   "status": "Open",
+   "status_conf": 85,
+   "score": 2,
+   "condition": "Uncovered hazards",
+   "condition_conf": 30,
+   "weekend_status": "Open",
+   "weekend_status_conf": 72,
+   "weekend_score": 2,
+   "weekend_condition": "Uncovered hazards",
+   "weekend_condition_conf": 11,
+   "projected_depth_in": 8.7
+  }
+ }
+}
