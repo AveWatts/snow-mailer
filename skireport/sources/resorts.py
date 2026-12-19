@@ -47,19 +47,31 @@ def _opening(text, now):
     return None
 
 
+def running_today(lifts, now):
+    """Lifts running today, from (state, updated) pairs with state "open", "scheduled" or "closed".
+    Outside lift hours resorts mark lifts scheduled or closed, so then those scheduled or changed within the day count."""
+    n_open = sum(1 for state, _ in lifts if state == "open")
+    if n_open:
+        return n_open
+    return sum(1 for state, updated in lifts
+               if state == "scheduled" or (updated and (now - updated).total_seconds() < 24 * 3600))
+
+
 def bachelor(now):
     base = "https://api.mtbachelor.com/api/v1/dor/drupal"
     snow = http.get_json(f"{base}/snow-reports", params={"sort": "date", "direction": "desc"})[0]
     lifts = [l for l in http.get_json(f"{base}/lifts") if l.get("season") == "winter" and l.get("type") != "carpet"]
     c = snow.get("computed", {})
-    n_open = sum(1 for l in lifts if l.get("status") == "open")
+    n_open = running_today([("open" if l.get("status") in ("open", "on_hold") else "closed",
+                             datetime.fromtimestamp(l["updated"], PACIFIC) if l.get("updated") else None)
+                            for l in lifts], now)
     updated = datetime.fromtimestamp(snow["updated"], PACIFIC) if snow.get("updated") else None
     return {"bachelor": {
         "status": "Open" if n_open else "Closed", "lifts_open": n_open, "lifts_total": len(lifts),
         "base_in": snow.get("base_depth"), "new_24h_in": c.get("24_hour"), "new_48h_in": c.get("48_hour"),
         "new_7d_in": c.get("7_day"), "age_hours": _age(now, updated),
         "opening_date": None if n_open else _opening(snow.get("report"), now),
-        "url": "https://www.mtbachelor.com/the-mountain/snow-report/",
+        "url": "https://www.mtbachelor.com/the-mountain/mountain-report/",
     }}
 
 
@@ -90,7 +102,8 @@ def timberline(now):
         detail = " ".join(td.get_text(" ", strip=True) for td in tds[1:])
         # The table also lists runs, parking lots, the shuttle and the snowcat; only chairs and conveyors are lifts.
         if tds and dot and LIFT_KIND.search(detail):
-            lifts[tds[0].get_text(" ", strip=True)] = "green" in " ".join(dot.get("class", []))
+            color = " ".join(dot.get("class", []))
+            lifts[tds[0].get_text(" ", strip=True)] = "open" if "green" in color else "scheduled" if "yellow" in color else "closed"
     base = next((v for k, v in vals.items() if k.startswith("Base Depth")), None)
     common = {"base_in": base, "new_24h_in": vals.get("24 Hours"), "new_48h_in": None,
               "new_7d_in": None, "age_hours": _age(now, updated), "opening_date": None,
@@ -100,7 +113,7 @@ def timberline(now):
     out = {}
     for area, group in (("timberline", tl), ("summit-pass", sp)):
         if group:
-            n = sum(group.values())
+            n = running_today([(state, None) for state in group.values()], now)
             out[area] = {"status": "Open" if n else "Closed", "lifts_open": n, "lifts_total": len(group), **common}
     if "summit-pass" in out:
         # Timberline's snow numbers are measured at 6,000 ft; Summit Pass sits near 4,000 ft.
@@ -118,13 +131,15 @@ def meadows(now):
         v = base.get(key)
         return v.get("countryValue") if isinstance(v, dict) else None
 
-    counters = http.get_json("https://www.skihood.com/api/weather/poi",
-                             params={"include": "Lifts", "onlyCounts": "true"}).get("counters", [])
-    lift = next((c for c in counters if "lift" in (c.get("name") or "").lower()), None)
+    sectors = http.get_json("https://www.skihood.com/api/weather/poi", params={"include": "Lifts"}).get("data", [])
+    lifts = [l for sec in sectors for l in sec.get("lifts", [])]
+    state = {"OPEN": "open", "FORECAST": "scheduled"}
     days_open = any(d.get("open") for d in data.get("resort", {}).get("availability", {}).get("openingDays", []))
-    n_open = lift.get("open") if lift else None
-    total = (lift.get("open", 0) + lift.get("closed", 0)) if lift else None
-    is_open = (n_open or 0) > 0 if lift else days_open
+    n_open = running_today([(state.get(l.get("openingStatus"), "closed"),
+                             datetime.fromisoformat(l["lastModified"]) if l.get("lastModified") else None)
+                            for l in lifts], now) if lifts else None
+    total = len(lifts) or None
+    is_open = (n_open or 0) > 0 if lifts else days_open
     updated = datetime.fromisoformat(base["lastModified"]) if base.get("lastModified") else None
     return {"meadows": {
         "status": "Open" if is_open else "Closed", "lifts_open": n_open, "lifts_total": total,
@@ -137,11 +152,12 @@ def meadows(now):
 
 def skibowl(now):
     soup = _soup("https://skibowl.com/winter-condition-and-lift-status/")
-    tables = soup.select("table.jet-table")
-    rows = lambda t: [[c.get_text(" ", strip=True) for c in tr.select("td")] for tr in t.select("tr")]
-    weather = {r[0]: r[1] for r in rows(tables[0]) if len(r) > 1} if tables else {}
-    lifts = [r for r in rows(tables[1]) if len(r) > 1 and r[0]] if len(tables) > 1 else []
-    lifts = [r for r in lifts if "Chair" in r[0] or "Tow" in r[0] or "Lift" in r[0]]
+    rows = [[c.get_text(" ", strip=True) for c in tr.select("td")] for tr in soup.select("table tr")]
+    rows = [r for r in rows if len(r) > 1]
+    weather = {r[0]: r[1] for r in rows}
+    lifts = {r[0]: r for r in rows if re.search(r"Chair|Tow|Lift", r[0]) and "Tube" not in r[0]
+             and r[1].split()[:1] and r[1].split()[0].lower() in ("open", "closed")}.values()
+    lifts = list(lifts)
     n = sum(1 for r in lifts if r[1].lower().startswith("open"))
     try:
         mod = http.get_json("https://skibowl.com/wp-json/wp/v2/pages",

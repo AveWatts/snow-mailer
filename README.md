@@ -86,6 +86,10 @@ Everything is rule-based (`skireport/scoring.py`, `skireport/analysis.py`):
 - **Status:**
   - Downhill uses the resort's own report. A closed resort's base depth is ignored when it's below the resort's own
     24-hour snowfall (a base left at 0 after a storm), and the depth falls back to NOHRSC or SNOTEL.
+  - Builds run outside lift hours, when resorts mark lifts closed or "scheduled to operate". When no lift is open,
+    a lift counts as running if it's scheduled (Timberline, Meadows) or changed status in the last 24 hours
+    (Bachelor, Meadows); lifts closed for the season haven't changed since fall. Willamette and Skibowl keep
+    the day's status overnight. Skibowl's tubing conveyor isn't a ski lift.
   - Groomed nordic uses the grooming report.
   - Sno-parks and backcountry are inferred from snow depth and road status.
 - **Weekend:** the current snowpack, projected forward with the NBM forecast.

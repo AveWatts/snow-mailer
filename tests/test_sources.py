@@ -1,6 +1,6 @@
 import struct
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 import numpy as np
@@ -73,6 +73,23 @@ class Synoptic(unittest.TestCase):
         self.assertNotIn("secret", str(err.exception))
 
 
+class RunningToday(unittest.TestCase):
+    now = datetime(2026, 12, 18, 15, tzinfo=timezone.utc)
+
+    def test_open_lifts_count_by_day(self):
+        lifts = [("open", None), ("open", None), ("scheduled", None), ("closed", self.now)]
+        self.assertEqual(resorts.running_today(lifts, self.now), 2)
+
+    def test_scheduled_or_recently_changed_count_overnight(self):
+        yesterday = self.now - timedelta(hours=15)
+        lifts = [("scheduled", None), ("closed", yesterday), ("closed", datetime(2026, 11, 10, tzinfo=timezone.utc))]
+        self.assertEqual(resorts.running_today(lifts, self.now), 2)
+
+    def test_preseason_is_closed(self):
+        lifts = [("closed", datetime(2026, 11, 10, tzinfo=timezone.utc)), ("closed", None)]
+        self.assertEqual(resorts.running_today(lifts, self.now), 0)
+
+
 class Timberline(unittest.TestCase):
     def test_only_lifts_count(self):
         rows = [("Pucci", "Quad Express", "green"), ("Summit Pass", "Double Chair", "red"),
@@ -84,6 +101,30 @@ class Timberline(unittest.TestCase):
             out = resorts.timberline(datetime(2027, 1, 10, tzinfo=timezone.utc))
         self.assertEqual({a: (v["status"], v["lifts_open"], v["lifts_total"]) for a, v in out.items()},
                          {"timberline": ("Open", 1, 1), "summit-pass": ("Closed", 0, 2)})
+
+    def test_scheduled_lifts_count_overnight(self):
+        rows = [("Pucci", "Quad Express", "yellow"), ("Bruno's", "Double Chair", "yellow"),
+                ("Jeff Flood", "Quad Express", "red"), ("Summit Pass", "Double Chair", "red")]
+        html = "<table>" + "".join(f'<tr><td>{n}</td><td>{k}</td><td><span class="status__color--{c}"></span></td></tr>'
+                                   for n, k, c in rows) + "</table>"
+        with mock.patch.object(resorts, "_soup", return_value=BeautifulSoup(html, "html.parser")):
+            out = resorts.timberline(datetime(2027, 1, 10, 9, tzinfo=timezone.utc))
+        self.assertEqual((out["timberline"]["status"], out["timberline"]["lifts_open"]), ("Open", 2))
+        self.assertEqual(out["summit-pass"]["status"], "Closed")
+
+
+class Skibowl(unittest.TestCase):
+    def test_lifts_skip_tubing_and_grooming(self):
+        html = """<table class="sbc-weather"><tr><td>Snow Depth</td><td>17"</td></tr></table>
+        <table class="sbc-lifts"><tr><th>Lift</th></tr>
+        <tr><td>Upper Bowl Chair</td><td>Open</td><td>9am - 10pm</td></tr>
+        <tr><td>West Rope Tow Terrain Park</td><td>Closed</td><td>Waiting for snow</td></tr>
+        <tr><td>Snow Tube Conveyor Lift</td><td>Open</td><td>Cosmic Tubing</td></tr></table>
+        <table class="sbc-groom"><tr><td>Upper Bowl Chair</td><td>Groomed</td><td></td></tr></table>"""
+        with mock.patch.object(resorts, "_soup", return_value=BeautifulSoup(html, "html.parser")), \
+                mock.patch.object(resorts.http, "get_json", side_effect=Exception):
+            out = resorts.skibowl(datetime(2027, 1, 10, tzinfo=timezone.utc))["skibowl"]
+        self.assertEqual((out["status"], out["lifts_open"], out["lifts_total"], out["base_in"]), ("Open", 1, 2, 17.0))
 
 
 if __name__ == "__main__":
