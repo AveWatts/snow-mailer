@@ -1,0 +1,407 @@
+{
+ "generated": "2026-12-28T23:36:46.049304+00:00",
+ "areas": {
+  "timberline": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 68.5
+  },
+  "summit-pass": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 48.4
+  },
+  "meadows": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 66.9
+  },
+  "skibowl": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 46.5
+  },
+  "cooper-spur": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Unknown",
+   "depth_in": 30.7
+  },
+  "meadows-nordic": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 53.1
+  },
+  "teacup": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 50.4
+  },
+  "trillium": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 41.7
+  },
+  "white-river": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 53.5
+  },
+  "glacier-view": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 44.5
+  },
+  "barlow-pass": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 47.2
+  },
+  "bennett-pass": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 49.2
+  },
+  "tilly-jane": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 69.3
+  },
+  "hood-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 102.4
+  },
+  "hoodoo": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 41.7
+  },
+  "ray-benson": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 41.7
+  },
+  "big-springs": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 20.5
+  },
+  "maxwell-butte": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 20.5
+  },
+  "lava-lake": {
+   "score": 2,
+   "label": "Icy, uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 11.8
+  },
+  "santiam-snopark": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 42.5
+  },
+  "potato-hill": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 37.8
+  },
+  "echo-basin": {
+   "score": 2,
+   "label": "Icy, uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 27.2
+  },
+  "tombstone": {
+   "score": 3,
+   "label": "Rain crust",
+   "status": "Open",
+   "depth_in": 34.3
+  },
+  "cone-peak": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 42.5
+  },
+  "jefferson-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 81.1
+  },
+  "three-fingered-jack-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 55.9
+  },
+  "washington-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 59.4
+  },
+  "bachelor": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Unknown",
+   "depth_in": 44.5
+  },
+  "bachelor-nordic": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Unknown",
+   "depth_in": 44.5
+  },
+  "swampy": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 24.4
+  },
+  "meissner": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Unknown",
+   "depth_in": 20.9
+  },
+  "elk-lake": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Unknown",
+   "depth_in": 31.1
+  },
+  "dutchman": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 45.3
+  },
+  "three-creek-upper": {
+   "score": 2,
+   "label": "Icy, uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 16.9
+  },
+  "three-creek-lower": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 14.2
+  },
+  "tam-mcarthur": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 44.1
+  },
+  "north-sister-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 79.9
+  },
+  "middle-sister-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 70.5
+  },
+  "south-sister-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 61.4
+  },
+  "broken-top-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 50.0
+  },
+  "tumalo-mountain-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 44.9
+  },
+  "bachelor-summit": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 36.2
+  },
+  "cinder-cone": {
+   "score": 3,
+   "label": "Melt-freeze crust",
+   "status": "Open",
+   "depth_in": 46.1
+  },
+  "ball-butte": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 50.4
+  },
+  "ten-mile": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 11.0
+  },
+  "paulina-lake": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 7.1
+  },
+  "paulina-peak-summit": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 14.2
+  },
+  "willamette-pass": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Unknown",
+   "depth_in": 29.1
+  },
+  "gold-lake": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 29.1
+  },
+  "waldo": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 29.1
+  },
+  "salt-creek": {
+   "score": 2,
+   "label": "Uncovered hazards",
+   "status": "Sketchy",
+   "depth_in": 22.4
+  },
+  "maiden-peak-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 39.4
+  },
+  "diamond-peak-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 53.1
+  },
+  "three-lakes": {
+   "score": 2,
+   "label": "Rain-glazed ice",
+   "status": "Sketchy",
+   "depth_in": 24.8
+  },
+  "hemlock-butte": {
+   "score": 2,
+   "label": "Rain-glazed ice",
+   "status": "Sketchy",
+   "depth_in": 27.2
+  },
+  "crater-rim": {
+   "score": 4,
+   "label": "Settled powder",
+   "status": "Open",
+   "depth_in": 37.8
+  },
+  "marys-peak": {
+   "score": 1,
+   "label": "Too thin",
+   "status": "Closed",
+   "depth_in": 1.2
+  },
+  "pineside": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 24.0
+  },
+  "snowking": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 33.9
+  },
+  "smith-butte": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 47.2
+  },
+  "adams-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 300
+  },
+  "marble-mountain": {
+   "score": 3,
+   "label": "Rain crust",
+   "status": "Open",
+   "depth_in": 31.5
+  },
+  "helens-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 140.6
+  },
+  "paradise": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 95.3
+  },
+  "muir-snowfield": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 300
+  },
+  "rainier-summit": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Open",
+   "depth_in": 300
+  },
+  "methow-trails": {
+   "score": 5,
+   "label": "Fresh powder",
+   "status": "Unknown",
+   "depth_in": 19.3
+  }
+ }
+}
